@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Схема акордів — Інтерактивні камінці нот</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Зручні шрифти з підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #faf6f0;
+      --paper-card: #fffdf9;
+      --paper-border: #e7dfd3;
+      --paper-soft: #f7f2ea;
+      --paper-soft-border: #e7dfd2;
+      --divider-color: #dfd6c7;
+      --header-border: #ebe4d8;
+      --ink: #2b3036;
+      --ink-strong: #223539;
+      --ink-subheading: #2b4247;
+      --ink-muted: #656e78;
+      --ink-subtle: #7c8790;
+      --pink-marker: #f48fb1;
+      --pink-text: #b95279;
+      --pink-bg: #fdf0f4;
+      --pink-accent: #c44d77;
+      --btn-muted-bg: #efe9df;
+      --btn-muted-hover: #e5ddd0;
+      --btn-muted-text: #2b3b3e;
+      --btn-muted-border: #ded5c7;
+      --order-bg: #f5efe6;
+      --order-hover: #ebe3d6;
+      --order-text: #355157;
+      --order-border: #ddd3c4;
+      --scale-cell-bg: #ffffff;
+      --scale-cell-border: #e3dbce;
+      --scale-root-bg: rgba(244, 143, 177, 0.26);
+      --scale-root-border: #e06c96;
+      --scale-root-text: #1f3337;
+      --scale-chord-bg: rgba(75, 124, 130, 0.16);
+      --scale-chord-border: #4b7c82;
+      --scale-chord-text: #1f3337;
+      --diagram-bg: #fdfaf5;
+      --diagram-border: #e7dfd2;
+      --diagram-nut: #233336;
+      --diagram-fret: #b9c0be;
+      --diagram-string: #4b5a5d;
+      --diagram-mute: #d15b84;
+      --diagram-open: #3c6970;
+      --diagram-dot: #2c575e;
+      --diagram-dot-text: #ffffff;
+      --diagram-text: #233336;
+      --dot-pattern: rgba(96, 125, 139, 0.08);
+      --bg-grad-start: #fdfaf5;
+      --bg-grad-end: #f4eee4;
+      --card-shadow: 0 18px 40px -18px rgba(45, 58, 66, 0.16), 0 4px 12px rgba(45, 58, 66, 0.06);
+      --pebble-shadow: 0 10px 20px -8px rgba(32, 60, 66, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.35), inset 0 -4px 10px rgba(15, 35, 40, 0.22);
+      --pebble-shadow-active: 0 18px 28px -10px rgba(26, 54, 60, 0.42), inset 0 2px 8px rgba(255, 255, 255, 0.48), inset 0 -4px 10px rgba(15, 35, 40, 0.2);
+      --pebble-border: rgba(255, 255, 255, 0.35);
+      --select-option-bg: #243b40;
+      --select-option-text: #f4f7f7;
+    }
+
+    html[data-theme="dark"] {
+      --paper-bg: #0f171a;
+      --paper-card: #162226;
+      --paper-border: #273940;
+      --paper-soft: #1b2a2f;
+      --paper-soft-border: #2b4047;
+      --divider-color: #293d44;
+      --header-border: #25363c;
+      --ink: #e7f0f2;
+      --ink-strong: #f0f7f8;
+      --ink-subheading: #c8dde1;
+      --ink-muted: #9ab3b8;
+      --ink-subtle: #829ca1;
+      --pink-marker: #e2789e;
+      --pink-text: #f4a4c1;
+      --pink-bg: rgba(226, 120, 158, 0.16);
+      --pink-accent: #f49ab9;
+      --btn-muted-bg: #203136;
+      --btn-muted-hover: #293f46;
+      --btn-muted-text: #e2eff1;
+      --btn-muted-border: #314850;
+      --order-bg: #1e2e33;
+      --order-hover: #273b42;
+      --order-text: #d3e5e8;
+      --order-border: #30474f;
+      --scale-cell-bg: #1c2c31;
+      --scale-cell-border: #2c4148;
+      --scale-root-bg: rgba(226, 120, 158, 0.24);
+      --scale-root-border: #e583a7;
+      --scale-root-text: #fff3f7;
+      --scale-chord-bg: rgba(91, 155, 164, 0.26);
+      --scale-chord-border: #6ab0b9;
+      --scale-chord-text: #ecf8fa;
+      --diagram-bg: #1a282d;
+      --diagram-border: #2c4148;
+      --diagram-nut: #e2eef0;
+      --diagram-fret: #4b6770;
+      --diagram-string: #9fb7bc;
+      --diagram-mute: #f084aa;
+      --diagram-open: #75c4cd;
+      --diagram-dot: #58a6b0;
+      --diagram-dot-text: #0f1c20;
+      --diagram-text: #e2eef0;
+      --dot-pattern: rgba(130, 175, 185, 0.08);
+      --bg-grad-start: #111b1e;
+      --bg-grad-end: #0b1215;
+      --card-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.6), 0 4px 14px rgba(0, 0, 0, 0.35);
+      --pebble-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.22), inset 0 -4px 10px rgba(8, 22, 26, 0.45);
+      --pebble-shadow-active: 0 18px 30px -10px rgba(0, 0, 0, 0.65), inset 0 2px 8px rgba(255, 255, 255, 0.34), inset 0 -4px 10px rgba(8, 22, 26, 0.4);
+      --pebble-border: rgba(255, 255, 255, 0.18);
+      --select-option-bg: #1a2b30;
+      --select-option-text: #edf5f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(var(--dot-pattern) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grad-start), var(--bg-grad-end));
+      background-size: 22px 22px, 100% 100%;
+      color: var(--ink);
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, .font-display {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* Рамка з акцентом рожевого маркера (як на фото) */
+    .notebook-sheet {
+    /* Головна картка-конспект з рівномірною рамкою */
+    .notebook-sheet {
+      background: var(--paper-card);
+      border: 2px solid var(--paper-border);
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Органічні форми камінців (один колірний тон, 7 відтінків) */
+    .pebble {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, filter 0.2s ease;
+      box-shadow: var(--pebble-shadow);
+      border: 1.5px solid var(--pebble-border);
+    }
+
+    .pebble:hover,
+    .pebble.is-active {
+      transform: translateY(-7px) rotate(var(--tilt, -2deg)) scale(1.045);
+      box-shadow: var(--pebble-shadow-active);
+      filter: brightness(1.05);
+      z-index: 10;
+    }
+
+    .pebble:active {
+      transform: translateY(-3px) rotate(var(--tilt, 1deg)) scale(0.99);
+    }
+
+    /* 7 гармонійних органічних контурів */
+    .shape-1 { border-radius: 56% 44% 52% 48% / 48% 58% 42% 52%; --tilt: -2.5deg; }
+    .shape-2 { border-radius: 47% 53% 45% 55% / 54% 46% 54% 46%; --tilt: 2.2deg; }
+    .shape-3 { border-radius: 52% 48% 58% 42% / 46% 52% 48% 54%; --tilt: -1.8deg; }
+    .shape-4 { border-radius: 44% 56% 48% 52% / 52% 44% 56% 48%; --tilt: 2.6deg; }
+    .shape-5 { border-radius: 58% 42% 46% 54% / 50% 56% 44% 50%; --tilt: -2.2deg; }
+    .shape-6 { border-radius: 46% 54% 55% 45% / 45% 50% 50% 55%; --tilt: 2.0deg; }
+    .shape-7 { border-radius: 54% 46% 43% 57% / 56% 45% 55% 44%; --tilt: -2.4deg; }
+
+    /* Великий камінець-селектор акорду */
+    .chord-selector-pebble {
+      border-radius: 48% 52% 46% 54% / 54% 44% 56% 46%;
+      background: linear-gradient(145deg, #4b7c82 0%, #345c63 100%);
+      box-shadow:
+        0 12px 24px -10px rgba(26, 54, 60, 0.42),
+        inset 0 2px 8px rgba(255, 255, 255, 0.25),
+        inset 0 -5px 12px rgba(15, 35, 40, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chord-selector-pebble:hover {
+      transform: translateY(-2px) scale(1.015);
+    }
+
+    /* Стилізація select */
+    .chord-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: transparent;
+      color: #ffffff;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .chord-select option,
+    .chord-select optgroup {
+      background-color: var(--select-option-bg);
+      color: var(--select-option-text);
+    }
+
+    /* Стрічка ступенів A-G */
+    .scale-step {
+      background-color: var(--scale-cell-bg);
+      border-color: var(--scale-cell-border);
+      color: var(--ink);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .scale-step.is-root {
+      background: var(--scale-root-bg);
+      border-color: var(--scale-root-border);
+      color: var(--scale-root-text);
+      transform: translateY(-3px);
+    }
+
+    .scale-step.is-in-chord {
+      background: var(--scale-chord-bg);
+      border-color: var(--scale-chord-border);
+      color: var(--scale-chord-text);
+      transform: translateY(-2px);
+    }
+
+    /* Тематичні утилітарні класи */
+    .theme-header-border { border-bottom: 1px solid var(--header-border); }
+    .theme-badge { color: var(--pink-text); background-color: var(--pink-bg); }
+    .theme-title { color: var(--ink-strong); }
+    .theme-subheading { color: var(--ink-subheading); }
+    .theme-muted { color: var(--ink-muted); }
+    .theme-subtle { color: var(--ink-subtle); }
+    .theme-pink-text { color: var(--pink-accent); }
+    .theme-divider { background: linear-gradient(to right, transparent, var(--divider-color), transparent); }
+    .theme-soft-box { background-color: var(--paper-soft); border: 1px solid var(--paper-soft-border); color: var(--ink); }
+    .theme-diagram-card { background-color: var(--diagram-bg); border: 2px solid var(--diagram-border); }
+    .theme-btn-muted { background-color: var(--btn-muted-bg); color: var(--btn-muted-text); border: 1px solid var(--btn-muted-border); }
+    .theme-btn-muted:hover { background-color: var(--btn-muted-hover); }
+    .theme-btn-order { background-color: var(--order-bg); color: var(--order-text); border: 1px solid var(--order-border); }
+    .theme-btn-order:hover { background-color: var(--order-hover); }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 md:p-10 flex flex-col items-center justify-center">
+
+  <!-- Головний аркуш-конспект -->
+  <main class="notebook-sheet w-full max-w-5xl rounded-3xl p-5 sm:p-8 md:p-10 relative overflow-hidden">
+
+    <!-- Верхня шапка та кнопки звуку -->
+    <header class="theme-header-border flex flex-wrap items-center justify-between gap-3 mb-7 pb-4">
+      <div>
+        <div class="theme-badge inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+          <span class="w-2 h-2 rounded-full bg-[#f48fb1]"></span>
+          Наочна схема для учня
+        </div>
+        <h1 class="theme-title text-2xl sm:text-3xl font-extrabold tracking-tight">
+          Ноти на грифі та будова акордів
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="themeToggleBtn" type="button" aria-label="Перемкнути світлий або темний режим" class="ui-btn theme-btn-muted inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Темний режим</span>
+        </button>
+        <button id="playScaleBtn" type="button" class="ui-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#3c6970] hover:bg-[#31585e] text-white text-sm font-semibold shadow-sm">
+          <span>▶</span>
+          <span>Програти гаму</span>
+        </button>
+        <button id="muteBtn" type="button" class="ui-btn theme-btn-muted inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold">
+          <span id="muteIcon">🔊</span>
+          <span id="muteLabel">Звук: увімк</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ВЕРХНЯ СЕКЦІЯ: 7 КАМІНЦІВ НОТ (До - Сі / C - B) -->
+    <section aria-labelledby="scale-heading" class="mb-10">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <h2 id="scale-heading" class="theme-subheading text-lg sm:text-xl font-bold">
+          1. Сім основних нот (До мажор)
+        </h2>
+        <p class="theme-muted text-xs sm:text-sm">
+          Наведи курсором або торкнися камінця, щоб почути ноту
+        </p>
+      </div>
+
+      <!-- Ряд із 7 камінців із маркерами інтервалів 'v' -->
+      <div id="scalePebblesRow" class="pebble-row flex flex-wrap md:flex-nowrap items-center justify-center md:justify-between gap-2 sm:gap-1 py-4 px-1">
+        <!-- Генерується через JavaScript -->
+      </div>
+
+      <!-- Пояснення інтервалів -->
+      <div class="theme-muted flex flex-wrap items-center justify-center gap-4 text-xs mt-1">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="font-bold text-[#4e8f97] text-sm">∨</span>
+          <span>цілий тон (1)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="font-bold text-[#e2789e] text-sm">∨</span>
+          <span>півтон (½) — між <strong>E–F</strong> та <strong>B–C</strong></span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Роздільник -->
+    <div class="theme-divider h-px w-full my-8"></div>
+
+    <!-- НИЖНЯ СЕКЦІЯ: ФОРМУЛА АКОРДУ + ВИПАДАЮЧЕ МЕНЮ + СХЕМА ГРИФА -->
+    <section aria-labelledby="chord-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 id="chord-heading" class="theme-subheading text-lg sm:text-xl font-bold">
+          2. З яких нот складається акорд?
+        </h2>
+
+        <!-- Перемикач порядку нот (для A мажор: 5-1-3 як на малюнку або 1-3-5) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="orderToggleBtn" type="button" class="ui-btn theme-btn-order text-xs font-semibold px-3 py-2 rounded-xl">
+            Порядок: <span id="orderLabel" class="font-bold">5 – 1 – 3 (як у зошиті)</span>
+          </button>
+          <button id="strumChordBtn" type="button" class="ui-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#e37398] hover:bg-[#d65e86] text-white text-xs sm:text-sm font-bold shadow-sm">
+            <span>🔊</span>
+            <span>Зіграти акорд</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Основний рядок: [Селектор] = [Камінці нот]   |   [SVG Гриф] -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+
+        <!-- Ліва частина: Рівняння акорду + стрічка ступенів -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+
+          <!-- Формула: [Великий камінець із select] = [камінець] [камінець] [камінець] -->
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4">
+
+            <!-- Селектор акорду у вигляді великого камінця -->
+            <div class="chord-selector-pebble px-5 py-4 min-w-[175px] flex flex-col items-center justify-center relative">
+              <span class="text-[10px] uppercase tracking-widest text-[#cfe0e2] mb-1">Обери акорд</span>
+              <div class="relative w-full flex items-center justify-center">
+                <select id="chordSelect" aria-label="Виберіть базовий акорд" class="chord-select font-display text-xl sm:text-2xl font-extrabold text-center pr-6 pl-2 py-0.5 w-full">
+                  <!-- Заповнюється через JS -->
+                </select>
+                <span class="pointer-events-none absolute right-0 text-white/80 text-xs">▼</span>
+              </div>
+              <span id="chordSubtitle" class="text-[11px] text-[#e6f0f1] mt-0.5 font-medium">A мажор</span>
+            </div>
+
+            <!-- Знак дорівнює -->
+            <div class="theme-subheading font-display text-3xl sm:text-4xl font-extrabold select-none px-1">=</div>
+
+            <!-- Контейнер камінців нот обраного акорду -->
+            <div id="chordNotesRow" class="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4">
+              <!-- Генерується через JS -->
+            </div>
+          </div>
+
+          <!-- Короткий текстовий опис для учня -->
+          <div class="theme-soft-box rounded-2xl px-4 py-3 text-sm leading-relaxed">
+            <span id="chordExplanationText">
+              Акорд <strong>A мажор</strong> складається з трьох нот: <strong>мі (E)</strong> — 5-й ступінь, <strong>ля (A)</strong> — 1-й (основний) та <strong>до# (C#)</strong> — 3-й ступінь.
+            </span>
+          </div>
+
+          <!-- Нижня стрічка: 1 A  2 B  3 C  4 D  5 E  6 F  7 G (як на фото) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="theme-muted text-xs font-semibold">
+                Ступені від ноти <span id="rootNoteLabel" class="theme-pink-text font-bold">A</span>:
+              </span>
+              <span class="theme-subtle text-[11px]">Рожевий — тоніка (1), бірюзовий — ноти акорду</span>
+            </div>
+            <div id="scaleStrip" class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+              <!-- Генерується через JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Права частина: SVG діаграма грифа гітари -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center">
+          <div class="theme-diagram-card rounded-3xl p-5 w-full max-w-[260px] flex flex-col items-center shadow-sm">
+            <div class="flex items-baseline gap-2 mb-2">
+              <span id="diagramTitle" class="theme-title font-display text-3xl font-extrabold">A</span>
+              <span id="diagramType" class="theme-subtle text-xs font-semibold">мажор</span>
+            </div>
+            <div id="chordDiagramContainer" class="flex items-center justify-center">
+              <!-- SVG гриф генерується через JS -->
+            </div>
+            <p class="theme-subtle text-[11px] text-center mt-2">
+              <strong>X</strong> — не граємо · <strong>O</strong> — відкрита струна
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="theme-subtle mt-5 text-center text-xs">
+    Порада: на смартфоні натисни на будь-який камінець, щоб почути його ноту.
+  </footer>
+
+  <script>
+    // --- ДАНІ ДЛЯ ВЕРХНЬОЇ СЕКЦІЇ: 7 КАМІНЦІВ НОТ (До мажор, C4–B4) ---
+    // Один базовий колір (приглушений сланцево-бірюзовий / teal-slate), 7 гармонійних відтінків
+    const SCALE_PEBBLES = [
+      { num: 1, ua: 'до',   en: 'C', freq: 261.63, bg: 'linear-gradient(145deg, #8bb9be 0%, #73a3a8 100%)', intervalNext: 'whole' },
+      { num: 2, ua: 'ре',   en: 'D', freq: 293.66, bg: 'linear-gradient(145deg, #7aaab0 0%, #629399 100%)', intervalNext: 'whole' },
+      { num: 3, ua: 'мі',   en: 'E', freq: 329.63, bg: 'linear-gradient(145deg, #699ba2 0%, #52848b 100%)', intervalNext: 'half'  },
+      { num: 4, ua: 'фа',   en: 'F', freq: 349.23, bg: 'linear-gradient(145deg, #598c93 0%, #44757c 100%)', intervalNext: 'whole' },
+      { num: 5, ua: 'соль', en: 'G', freq: 392.00, bg: 'linear-gradient(145deg, #4b7d84 0%, #37666d 100%)', intervalNext: 'whole' },
+      { num: 6, ua: 'ля',   en: 'A', freq: 440.00, bg: 'linear-gradient(145deg, #3f6e75 0%, #2c575e 100%)', intervalNext: 'whole' },
+      { num: 7, ua: 'сі',   en: 'B', freq: 493.88, bg: 'linear-gradient(145deg, #335f66 0%, #22484e 100%)', intervalNext: null    }
+    ];
+
+    // Частоти нот для озвучування будь-яких акордів
+    const NOTE_FREQS = {
+      'C3': 130.81, 'C#3': 138.59, 'Db3': 138.59, 'D3': 146.83, 'D#3': 155.56, 'Eb3': 155.56,
+      'E3': 164.81, 'F3': 174.61, 'F#3': 185.00, 'Gb3': 185.00, 'G3': 196.00, 'G#3': 207.65,
+      'Ab3': 207.65, 'A3': 220.00, 'A#3': 233.08, 'Bb3': 233.08, 'B3': 246.94,
+      'C4': 261.63, 'C#4': 277.18, 'Db4': 277.18, 'D4': 293.66, 'D#4': 311.13, 'Eb4': 311.13,
+      'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'Gb4': 369.99, 'G4': 392.00, 'G#4': 415.30,
+      'Ab4': 415.30, 'A4': 440.00, 'A#4': 466.16, 'Bb4': 466.16, 'B4': 493.88,
+      'C5': 523.25, 'C#5': 554.37, 'D5': 587.33, 'Eb5': 622.25, 'E5': 659.25
+    };
+
+    const CHORD_SHADES = [
+      'linear-gradient(145deg, #6b9da4 0%, #52838a 100%)',
+      'linear-gradient(145deg, #4b7d84 0%, #36646b 100%)',
+      'linear-gradient(145deg, #37646b 0%, #244a50 100%)',
+      'linear-gradient(145deg, #5d8b92 0%, #446f76 100%)'
+    ];
+
+    // --- ПОВНА БАЗА БАЗОВИХ АКОРДІВ (мажор, мінор, базові септакорди) ---
+    // voicingOrder — порядок як на прикладі в зошиті (для A мажор: 5 - 1 - 3)
+    const CHORD_GROUPS = [
+      { id: 'major', label: 'Мажорні акорди' },
+      { id: 'minor', label: 'Мінорні акорди' },
+      { id: 'dom7',  label: 'Базові септакорди (7)' }
+    ];
+
+    const CHORDS = {
+      // Мажорні
+      'C': {
+        name: 'C', type: 'мажор', group: 'major', root: 'C',
+        frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'C', ua: 'до', pitch: 'C4' },
+          { deg: '3', role: 'терція', en: 'E', ua: 'мі', pitch: 'E4' },
+          { deg: '5', role: 'квінта', en: 'G', ua: 'соль', pitch: 'G4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'D': {
+        name: 'D', type: 'мажор', group: 'major', root: 'D',
+        frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'D', ua: 'ре', pitch: 'D4' },
+          { deg: '3', role: 'терція', en: 'F#', ua: 'фа#', pitch: 'F#4' },
+          { deg: '5', role: 'квінта', en: 'A', ua: 'ля', pitch: 'A4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'E': {
+        name: 'E', type: 'мажор', group: 'major', root: 'E',
+        frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'E', ua: 'мі', pitch: 'E3' },
+          { deg: '3', role: 'терція', en: 'G#', ua: 'соль#', pitch: 'G#3' },
+          { deg: '5', role: 'квінта', en: 'B', ua: 'сі', pitch: 'B3' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'F': {
+        name: 'F', type: 'мажор', group: 'major', root: 'F',
+        frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], baseFret: 1,
+        barre: [{ fret: 1, from: 6, to: 1 }],
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'F', ua: 'фа', pitch: 'F3' },
+          { deg: '3', role: 'терція', en: 'A', ua: 'ля', pitch: 'A3' },
+          { deg: '5', role: 'квінта', en: 'C', ua: 'до', pitch: 'C4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'G': {
+        name: 'G', type: 'мажор', group: 'major', root: 'G',
+        frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'G', ua: 'соль', pitch: 'G3' },
+          { deg: '3', role: 'терція', en: 'B', ua: 'сі', pitch: 'B3' },
+          { deg: '5', role: 'квінта', en: 'D', ua: 'ре', pitch: 'D4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'A': {
+        name: 'A', type: 'мажор', group: 'major', root: 'A',
+        frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'A', ua: 'ля', pitch: 'A3' },
+          { deg: '3', role: 'терція', en: 'C#', ua: 'до#', pitch: 'C#4' },
+          { deg: '5', role: 'квінта', en: 'E', ua: 'мі', pitch: 'E3' }
+        ],
+        // Порядок з малюнка: 5 (E/мі) -> 1 (A/ля) -> 3 (C#/до#)
+        voicing: [2, 0, 1]
+      },
+      'B': {
+        name: 'B', type: 'мажор', group: 'major', root: 'B',
+        frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], baseFret: 2,
+        barre: [{ fret: 2, from: 5, to: 1 }],
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'B', ua: 'сі', pitch: 'B3' },
+          { deg: '3', role: 'терція', en: 'D#', ua: 'ре#', pitch: 'D#4' },
+          { deg: '5', role: 'квінта', en: 'F#', ua: 'фа#', pitch: 'F#4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+
+      // Мінорні
+      'Cm': {
+        name: 'Cm', type: 'мінор', group: 'minor', root: 'C',
+        frets: [-1, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1], baseFret: 3,
+        barre: [{ fret: 3, from: 5, to: 1 }],
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'C', ua: 'до', pitch: 'C4' },
+          { deg: '♭3', role: 'мін. терція', en: 'Eb', ua: 'мі♭', pitch: 'Eb4' },
+          { deg: '5', role: 'квінта', en: 'G', ua: 'соль', pitch: 'G4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'Dm': {
+        name: 'Dm', type: 'мінор', group: 'minor', root: 'D',
+        frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'D', ua: 'ре', pitch: 'D4' },
+          { deg: '♭3', role: 'мін. терція', en: 'F', ua: 'фа', pitch: 'F4' },
+          { deg: '5', role: 'квінта', en: 'A', ua: 'ля', pitch: 'A4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'Em': {
+        name: 'Em', type: 'мінор', group: 'minor', root: 'E',
+        frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'E', ua: 'мі', pitch: 'E3' },
+          { deg: '♭3', role: 'мін. терція', en: 'G', ua: 'соль', pitch: 'G3' },
+          { deg: '5', role: 'квінта', en: 'B', ua: 'сі', pitch: 'B3' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'Fm': {
+        name: 'Fm', type: 'мінор', group: 'minor', root: 'F',
+        frets: [1, 3, 3, 1, 1, 1], fingers: [1, 3, 4, 1, 1, 1], baseFret: 1,
+        barre: [{ fret: 1, from: 6, to: 1 }],
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'F', ua: 'фа', pitch: 'F3' },
+          { deg: '♭3', role: 'мін. терція', en: 'Ab', ua: 'ля♭', pitch: 'Ab3' },
+          { deg: '5', role: 'квінта', en: 'C', ua: 'до', pitch: 'C4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'Gm': {
+        name: 'Gm', type: 'мінор', group: 'minor', root: 'G',
+        frets: [3, 5, 5, 3, 3, 3], fingers: [1, 3, 4, 1, 1, 1], baseFret: 3,
+        barre: [{ fret: 3, from: 6, to: 1 }],
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'G', ua: 'соль', pitch: 'G3' },
+          { deg: '♭3', role: 'мін. терція', en: 'Bb', ua: 'сі♭', pitch: 'Bb3' },
+          { deg: '5', role: 'квінта', en: 'D', ua: 'ре', pitch: 'D4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'Am': {
+        name: 'Am', type: 'мінор', group: 'minor', root: 'A',
+        frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'A', ua: 'ля', pitch: 'A3' },
+          { deg: '♭3', role: 'мін. терція', en: 'C', ua: 'до', pitch: 'C4' },
+          { deg: '5', role: 'квінта', en: 'E', ua: 'мі', pitch: 'E4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+      'Bm': {
+        name: 'Bm', type: 'мінор', group: 'minor', root: 'B',
+        frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], baseFret: 2,
+        barre: [{ fret: 2, from: 5, to: 1 }],
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'B', ua: 'сі', pitch: 'B3' },
+          { deg: '♭3', role: 'мін. терція', en: 'D', ua: 'ре', pitch: 'D4' },
+          { deg: '5', role: 'квінта', en: 'F#', ua: 'фа#', pitch: 'F#4' }
+        ],
+        voicing: [2, 0, 1]
+      },
+
+      // Базові септакорди (7)
+      'A7': {
+        name: 'A7', type: 'септакорд', group: 'dom7', root: 'A',
+        frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 1, 0, 2, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'A', ua: 'ля', pitch: 'A3' },
+          { deg: '3', role: 'терція', en: 'C#', ua: 'до#', pitch: 'C#4' },
+          { deg: '5', role: 'квінта', en: 'E', ua: 'мі', pitch: 'E4' },
+          { deg: '♭7', role: 'септіма', en: 'G', ua: 'соль', pitch: 'G4' }
+        ],
+        voicing: [2, 0, 1, 3]
+      },
+      'D7': {
+        name: 'D7', type: 'септакорд', group: 'dom7', root: 'D',
+        frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'D', ua: 'ре', pitch: 'D4' },
+          { deg: '3', role: 'терція', en: 'F#', ua: 'фа#', pitch: 'F#4' },
+          { deg: '5', role: 'квінта', en: 'A', ua: 'ля', pitch: 'A4' },
+          { deg: '♭7', role: 'септіма', en: 'C', ua: 'до', pitch: 'C5' }
+        ],
+        voicing: [2, 0, 1, 3]
+      },
+      'E7': {
+        name: 'E7', type: 'септакорд', group: 'dom7', root: 'E',
+        frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'E', ua: 'мі', pitch: 'E3' },
+          { deg: '3', role: 'терція', en: 'G#', ua: 'соль#', pitch: 'G#3' },
+          { deg: '5', role: 'квінта', en: 'B', ua: 'сі', pitch: 'B3' },
+          { deg: '♭7', role: 'септіма', en: 'D', ua: 'ре', pitch: 'D4' }
+        ],
+        voicing: [2, 0, 1, 3]
+      },
+      'G7': {
+        name: 'G7', type: 'септакорд', group: 'dom7', root: 'G',
+        frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'G', ua: 'соль', pitch: 'G3' },
+          { deg: '3', role: 'терція', en: 'B', ua: 'сі', pitch: 'B3' },
+          { deg: '5', role: 'квінта', en: 'D', ua: 'ре', pitch: 'D4' },
+          { deg: '♭7', role: 'септіма', en: 'F', ua: 'фа', pitch: 'F4' }
+        ],
+        voicing: [2, 0, 1, 3]
+      },
+      'C7': {
+        name: 'C7', type: 'септакорд', group: 'dom7', root: 'C',
+        frets: [-1, 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0], baseFret: 1,
+        notes: [
+          { deg: '1', role: 'тоніка', en: 'C', ua: 'до', pitch: 'C4' },
+          { deg: '3', role: 'терція', en: 'E', ua: 'мі', pitch: 'E4' },
+          { deg: '5', role: 'квінта', en: 'G', ua: 'соль', pitch: 'G4' },
+          { deg: '♭7', role: 'септіма', en: 'Bb', ua: 'сі♭', pitch: 'Bb4' }
+        ],
+        voicing: [2, 0, 1, 3]
+      }
+    };
+
+    const LETTER_ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+
+    // --- СТАН ---
+    let currentChordId = 'A';
+    let useNotebookOrder = true; // true = 5-1-3 як на фото; false = 1-3-5
+    let isMuted = false;
+    let audioCtx = null;
+
+    // --- WEB AUDIO API (теплий звук щипкової гітари / електропіано) ---
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playNote(freq, delay = 0, duration = 0.85, gainLevel = 0.16) {
+      if (isMuted || !freq) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const start = ctx.currentTime + delay;
+
+        // Основний тон (triangle) + легка гармоніка (sine) для теплого тембру
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, start);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, start);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, start);
+        filter.frequency.exponentialRampToValueAtTime(600, start + duration);
+
+        const osc2Gain = ctx.createGain();
+        osc2Gain.gain.setValueAtTime(0.18, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(gainLevel, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(start);
+        osc2.start(start);
+        osc1.stop(start + duration + 0.05);
+        osc2.stop(start + duration + 0.05);
+      } catch (e) {
+        // Ігноруємо помилки автопрогравання до першої взаємодії
+      }
+    }
+
+    function triggerPebbleAnimation(el) {
+      el.classList.add('is-active');
+      clearTimeout(el._animTimer);
+      el._animTimer = setTimeout(() => {
+        el.classList.remove('is-active');
+      }, 320);
+    }
+
+    // --- РЕНДЕР ВЕРХНІХ 7 КАМІНЦІВ ---
+    const scalePebblesRow = document.getElementById('scalePebblesRow');
+
+    function renderScalePebbles() {
+      scalePebblesRow.innerHTML = '';
+
+      SCALE_PEBBLES.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pebble shape-${item.num} w-[76px] h-[94px] sm:w-[88px] sm:h-[112px] md:w-[104px] md:h-[130px] text-white flex-shrink-0`;
+        btn.style.background = item.bg;
+        btn.setAttribute('aria-label', `Нота ${item.ua} (${item.en}), ступінь ${item.num}`);
+        btn.innerHTML = `
+          <span class="text-[11px] font-bold opacity-85 mb-0.5">${item.num}</span>
+          <span class="font-display text-base sm:text-lg md:text-xl font-extrabold leading-none">${item.ua}</span>
+          <span class="font-display text-xl sm:text-2xl md:text-3xl font-extrabold leading-tight mt-0.5 tracking-tight">${item.en}</span>
+        `;
+
+        // Наведення на комп'ютері
+        btn.addEventListener('mouseenter', () => {
+          playNote(item.freq, 0, 0.75, 0.14);
+        });
+
+        // Клік / тап на телефоні
+        btn.addEventListener('click', () => {
+          playNote(item.freq, 0, 0.85, 0.16);
+          triggerPebbleAnimation(btn);
+        });
+
+        btn.addEventListener('touchstart', (e) => {
+          triggerPebbleAnimation(btn);
+        }, { passive: true });
+
+        scalePebblesRow.appendChild(btn);
+
+        // Маркер "v" між камінцями (як на малюнку)
+        if (item.intervalNext && idx < SCALE_PEBBLES.length - 1) {
+          const marker = document.createElement('div');
+          marker.className = 'interval-marker flex flex-col items-center justify-center select-none px-0.5';
+          const isHalf = item.intervalNext === 'half';
+          marker.title = isHalf ? 'Півтон (½)' : 'Цілий тон (1)';
+          marker.innerHTML = `
+            <span class="text-lg font-extrabold leading-none ${isHalf ? 'text-[#d46088]' : 'text-[#4c7d84]'}">∨</span>
+            <span class="text-[9px] font-bold ${isHalf ? 'text-[#d46088]' : 'text-[#7c8a91]'}">${isHalf ? '½' : '1'}</span>
+          `;
+          scalePebblesRow.appendChild(marker);
+        }
+      });
+    }
+
+    // --- ЗАПОВНЕННЯ ВИПАДАЮЧОГО МЕНЮ АКОРДІВ ---
+    const chordSelect = document.getElementById('chordSelect');
+
+    function populateChordSelect() {
+      chordSelect.innerHTML = '';
+      CHORD_GROUPS.forEach(group => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = group.label;
+        Object.keys(CHORDS)
+          .filter(id => CHORDS[id].group === group.id)
+          .forEach(id => {
+            const c = CHORDS[id];
+            const opt = document.createElement('option');
+            opt.value = id;
+            opt.textContent = `${c.name} (${c.type})`;
+            if (id === currentChordId) opt.selected = true;
+            optgroup.appendChild(opt);
+          });
+        chordSelect.appendChild(optgroup);
+      });
+    }
+
+    // --- ГЕНЕРАТОР SVG ДІАГРАМИ ГРИФА ---
+    function createChordSVG(chord) {
+      const width = 180;
+      const height = 195;
+      const startX = 36;
+      const startY = 34;
+      const stringGap = 22;
+      const fretCount = 4;
+      const fretGap = 35;
+      const gridW = stringGap * 5;
+      const gridH = fretGap * fretCount;
+      const baseFret = chord.baseFret || 1;
+
+      let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" aria-label="Схема акорду ${chord.name}">`;
+
+      // Поріжок або номер ладу
+      if (baseFret === 1) {
+        svg += `<rect x="${startX - 1.5}" y="${startY - 6}" width="${gridW + 3}" height="7" rx="2" fill="var(--diagram-nut)"/>`;
+      } else {
+        svg += `<line x1="${startX}" y1="${startY}" x2="${startX + gridW}" y2="${startY}" stroke="var(--diagram-string)" stroke-width="2.2"/>`;
+        svg += `<text x="${startX - 12}" y="${startY + fretGap * 0.63}" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="var(--diagram-text)" text-anchor="end">${baseFret} лад</text>`;
+      }
+
+      // Лади
+      for (let f = 1; f <= fretCount; f++) {
+        const y = startY + f * fretGap;
+        svg += `<line x1="${startX}" y1="${y}" x2="${startX + gridW}" y2="${y}" stroke="var(--diagram-fret)" stroke-width="2"/>`;
+      }
+
+      // Струни (6..1)
+      const strokeWidths = [2.8, 2.4, 2.0, 1.7, 1.4, 1.1];
+      for (let s = 0; s < 6; s++) {
+        const x = startX + s * stringGap;
+        svg += `<line x1="${x}" y1="${startY}" x2="${x}" y2="${startY + gridH}" stroke="var(--diagram-string)" stroke-width="${strokeWidths[s]}"/>`;
+      }
+
+      // Позначки X та O
+      for (let s = 0; s < 6; s++) {
+        const x = startX + s * stringGap;
+        const fret = chord.frets[s];
+        if (fret === -1) {
+          svg += `<line x1="${x - 5.5}" y1="${startY - 21}" x2="${x + 5.5}" y2="${startY - 10}" stroke="var(--diagram-mute)" stroke-width="2.5" stroke-linecap="round"/>`;
+          svg += `<line x1="${x + 5.5}" y1="${startY - 21}" x2="${x - 5.5}" y2="${startY - 10}" stroke="var(--diagram-mute)" stroke-width="2.5" stroke-linecap="round"/>`;
+        } else if (fret === 0) {
+          svg += `<circle cx="${x}" cy="${startY - 15.5}" r="6" fill="none" stroke="var(--diagram-open)" stroke-width="2.4"/>`;
+        }
+      }
+
+      // Баре
+      if (chord.barre && chord.barre.length > 0) {
+        chord.barre.forEach(b => {
+          const relFret = b.fret - baseFret + 1;
+          const y = startY + (relFret - 0.5) * fretGap;
+          const leftIdx = 6 - b.from;
+          const rightIdx = 6 - b.to;
+          const x1 = startX + leftIdx * stringGap - 10;
+          const x2 = startX + rightIdx * stringGap + 10;
+          svg += `<rect x="${x1}" y="${y - 10}" width="${x2 - x1}" height="20" rx="10" fill="var(--diagram-dot)"/>`;
+        });
+      }
+
+      // Точки пальців
+      for (let s = 0; s < 6; s++) {
+        const fret = chord.frets[s];
+        if (fret <= 0) continue;
+        const relFret = fret - baseFret + 1;
+        if (relFret < 1 || relFret > fretCount) continue;
+
+        const x = startX + s * stringGap;
+        const y = startY + (relFret - 0.5) * fretGap;
+        const finger = chord.fingers[s] || '';
+
+        svg += `<circle cx="${x}" cy="${y}" r="10.5" fill="var(--diagram-dot)"/>`;
+        if (finger) {
+          svg += `<text x="${x}" y="${y + 4}" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="var(--diagram-dot-text)" text-anchor="middle">${finger}</text>`;
+        }
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // --- ОНОВЛЕННЯ НИЖНЬОЇ СЕКЦІЇ ---
+    const chordSubtitle = document.getElementById('chordSubtitle');
+    const chordNotesRow = document.getElementById('chordNotesRow');
+    const chordExplanationText = document.getElementById('chordExplanationText');
+    const rootNoteLabel = document.getElementById('rootNoteLabel');
+    const scaleStrip = document.getElementById('scaleStrip');
+    const diagramTitle = document.getElementById('diagramTitle');
+    const diagramType = document.getElementById('diagramType');
+    const chordDiagramContainer = document.getElementById('chordDiagramContainer');
+    const orderLabel = document.getElementById('orderLabel');
+
+    function renderChordDetails() {
+      const chord = CHORDS[currentChordId];
+      if (!chord) return;
+
+      chordSubtitle.textContent = `${chord.name} ${chord.type}`;
+      diagramTitle.textContent = chord.name;
+      diagramType.textContent = chord.type;
+      rootNoteLabel.textContent = chord.root;
+      chordDiagramContainer.innerHTML = createChordSVG(chord);
+
+      // Порядок відображення нот
+      const orderedNotes = useNotebookOrder && chord.voicing
+        ? chord.voicing.map(i => chord.notes[i])
+        : chord.notes;
+
+      orderLabel.textContent = useNotebookOrder
+        ? (chord.notes.length === 4 ? '5 – 1 – 3 – 7' : '5 – 1 – 3 (як у зошиті)')
+        : (chord.notes.length === 4 ? '1 – 3 – 5 – 7' : '1 – 3 – 5');
+
+      // Рендер камінців нот акорду
+      chordNotesRow.innerHTML = '';
+      orderedNotes.forEach((n, idx) => {
+        const pebble = document.createElement('button');
+        pebble.type = 'button';
+        const isRoot = n.deg === '1';
+        pebble.className = `pebble shape-${(idx % 7) + 2} w-[82px] h-[94px] sm:w-[92px] sm:h-[104px] text-white`;
+        pebble.style.background = isRoot
+          ? 'linear-gradient(145deg, #3c6970 0%, #24484f 100%)'
+          : CHORD_SHADES[idx % CHORD_SHADES.length];
+        if (isRoot) {
+          pebble.style.boxShadow = '0 10px 22px -8px rgba(32, 60, 66, 0.4), 0 0 0 3px rgba(244, 143, 177, 0.75)';
+        }
+        pebble.setAttribute('aria-label', `${n.ua} (${n.en}), ступінь ${n.deg}`);
+        pebble.innerHTML = `
+          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full mb-1 ${isRoot ? 'bg-[#f48fb1] text-[#26141c]' : 'bg-white/20 text-white'}">${n.deg}</span>
+          <span class="font-display text-base sm:text-lg font-extrabold leading-none">${n.ua}</span>
+          <span class="font-display text-xl sm:text-2xl font-extrabold leading-tight mt-0.5">${n.en}</span>
+          <span class="text-[9px] opacity-80 leading-none mt-0.5">${n.role}</span>
+        `;
+
+        const freq = NOTE_FREQS[n.pitch] || 330;
+        pebble.addEventListener('mouseenter', () => playNote(freq, 0, 0.85, 0.14));
+        pebble.addEventListener('click', () => {
+          playNote(freq, 0, 0.95, 0.17);
+          triggerPebbleAnimation(pebble);
+        });
+        pebble.addEventListener('touchstart', () => triggerPebbleAnimation(pebble), { passive: true });
+
+        chordNotesRow.appendChild(pebble);
+      });
+
+      // Текстове пояснення
+      const listStr = orderedNotes
+        .map(n => `<strong>${n.ua} (${n.en})</strong> — ${n.deg} ступінь (${n.role})`)
+        .join(', ');
+      chordExplanationText.innerHTML = `Акорд <strong>${chord.name} ${chord.type}</strong> складається з нот: ${listStr}.`;
+
+      // Стрічка A-B-C-D-E-F-G з підсвіткою нот акорду
+      scaleStrip.innerHTML = '';
+      LETTER_ORDER.forEach((letter, idx) => {
+        const degNum = idx + 1;
+        const matchedNote = chord.notes.find(n => n.en.charAt(0) === letter);
+        const isRoot = letter === chord.root.charAt(0);
+        const acc = matchedNote ? matchedNote.en.slice(1) : '';
+
+        const cell = document.createElement('div');
+        cell.className = 'scale-step rounded-2xl border-2 py-2.5 px-1 flex flex-col items-center justify-center relative';
+        if (isRoot) cell.classList.add('is-root');
+        else if (matchedNote) cell.classList.add('is-in-chord');
+
+        cell.innerHTML = `
+          ${isRoot ? '<span class="theme-pink-text text-[10px] leading-none font-bold mb-0.5">↓</span>' : '<span class="text-[10px] leading-none opacity-0 mb-0.5">·</span>'}
+          <span class="theme-subtle text-[10px] font-bold">${degNum}</span>
+          <span class="font-display text-lg sm:text-xl font-extrabold leading-tight">${letter}<span class="theme-pink-text text-sm">${acc}</span></span>
+        `;
+        scaleStrip.appendChild(cell);
+      });
+    }
+
+    // --- ПОДІЇ КНОПОК ---
+    chordSelect.addEventListener('change', (e) => {
+      currentChordId = e.target.value;
+      renderChordDetails();
+    });
+
+    document.getElementById('orderToggleBtn').addEventListener('click', () => {
+      useNotebookOrder = !useNotebookOrder;
+      renderChordDetails();
+    });
+
+    document.getElementById('strumChordBtn').addEventListener('click', () => {
+      const chord = CHORDS[currentChordId];
+      if (!chord) return;
+      chord.notes.forEach((n, i) => {
+        const freq = NOTE_FREQS[n.pitch] || 330;
+        playNote(freq, i * 0.09, 1.35, 0.13);
+      });
+    });
+
+    document.getElementById('playScaleBtn').addEventListener('click', () => {
+      const pebbles = scalePebblesRow.querySelectorAll('.pebble');
+      SCALE_PEBBLES.forEach((item, i) => {
+        setTimeout(() => {
+          playNote(item.freq, 0, 0.55, 0.14);
+          if (pebbles[i]) triggerPebbleAnimation(pebbles[i]);
+        }, i * 320);
+      });
+    });
+
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIcon = document.getElementById('muteIcon');
+    const muteLabel = document.getElementById('muteLabel');
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      muteIcon.textContent = isMuted ? '🔇' : '🔊';
+      muteLabel.textContent = isMuted ? 'Звук: вимк' : 'Звук: увімк';
+    });
+
+    // --- ПЕРЕМИКАЧ ТЕМИ (Світлий / Темний режим) ---
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      themeLabel.textContent = isDark ? 'Світлий режим' : 'Темний режим';
+      try {
+        localStorage.setItem('chord_pebbles_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem('chord_pebbles_theme');
+      } catch (e) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    // --- ІНІЦІАЛІЗАЦІЯ ---
+    initTheme();
+    renderScalePebbles();
+    populateChordSelect();
+    renderChordDetails();
+  </script>
+</body>
+</html>
