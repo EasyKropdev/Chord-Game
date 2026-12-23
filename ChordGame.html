@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5 Сердечок — Гітарна міні-гра</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Піксельний шрифт з підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #13111c;
+      --bg-panel: #1f1b2e;
+      --pink-main: #ff4d8d;
+      --pink-light: #ff99c2;
+      --pink-dark: #b3124d;
+      --gold: #ffd166;
+      --mint: #06d6a0;
+      --danger: #ef476f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(rgba(255, 77, 141, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(31, 27, 46, 0.4), rgba(19, 17, 28, 0.95));
+      background-size: 28px 28px, 100% 100%;
+      color: #f8f7ff;
+      font-family: 'Press Start 2P', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Легкий ретро CRT ефект сітки */
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 50;
+    }
+
+    /* Піксельні кнопки */
+    .pixel-btn {
+      position: relative;
+      border: 4px solid #000;
+      box-shadow:
+        inset -4px -4px 0px rgba(0, 0, 0, 0.35),
+        inset 4px 4px 0px rgba(255, 255, 255, 0.28),
+        0 6px 0px #000;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow:
+        inset -4px -4px 0px rgba(0, 0, 0, 0.35),
+        inset 4px 4px 0px rgba(255, 255, 255, 0.28),
+        0 8px 0px #000;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow:
+        inset -2px -2px 0px rgba(0, 0, 0, 0.35),
+        inset 2px 2px 0px rgba(255, 255, 255, 0.22),
+        0 2px 0px #000;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pixel-panel {
+      background: var(--bg-panel);
+      border: 4px solid #000;
+      box-shadow:
+        inset -4px -4px 0px rgba(0, 0, 0, 0.4),
+        inset 4px 4px 0px rgba(255, 255, 255, 0.08),
+        0 10px 0px #000;
+    }
+
+    /* Чіпси вибору акордів */
+    .chord-chip {
+      border: 3px solid #000;
+      box-shadow: 0 4px 0 #000;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chord-chip:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #000;
+    }
+    .chord-chip.selected {
+      background: #06d6a0;
+      color: #09201a;
+    }
+    .chord-chip.unselected {
+      background: #2c2640;
+      color: #9b8ec4;
+    }
+
+    /* SVG серця */
+    .heart-svg {
+      shape-rendering: crispEdges;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .heart-active {
+      filter: drop-shadow(0 0 14px rgba(255, 77, 141, 0.75));
+      animation: floatActive 1.4s ease-in-out infinite;
+    }
+
+    .heart-celebrate {
+      animation: celebratePop 0.55s ease;
+    }
+
+    .heart-crack-anim {
+      animation: crackShake 0.45s ease;
+    }
+
+    @keyframes floatActive {
+      0%, 100% { transform: translateY(0) scale(1.06); }
+      50% { transform: translateY(-7px) scale(1.1); }
+    }
+
+    @keyframes celebratePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.28) rotate(-6deg); filter: drop-shadow(0 0 22px #ffd166); }
+      70% { transform: scale(1.18) rotate(5deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+
+    @keyframes crackShake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-6deg); }
+      40% { transform: translateX(8px) rotate(6deg); }
+      60% { transform: translateX(-6px) rotate(-3deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes timerPulse {
+      0% { transform: scale(1.22); color: #ffd166; }
+      100% { transform: scale(1); color: #f8f7ff; }
+    }
+
+    .timer-tick {
+      animation: timerPulse 0.3s ease-out;
+    }
+
+    /* Іскорки */
+    .sparkle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      animation: sparkleFly 0.7s ease-out forwards;
+    }
+
+    @keyframes sparkleFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+    }
+
+    .readable-text {
+      font-family: 'VT323', monospace;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body class="scanlines flex flex-col items-center justify-center p-3 sm:p-6">
+
+  <!-- Верхня панель керування -->
+  <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-4 sm:mb-6">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="inline-block w-3 h-3 bg-[#ff4d8d] shadow-[0_0_10px_#ff4d8d]"></span>
+      <span class="text-[10px] sm:text-xs text-[#ff99c2] tracking-wider uppercase">5 Сердечок • Гітара</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="openSettingsBtn" class="pixel-btn bg-[#3c2f5c] text-[#ffd166] text-[10px] sm:text-xs px-3 py-2" title="Налаштування акордів">
+        ⚙ АКОРДИ
+      </button>
+      <button id="muteBtn" class="pixel-btn bg-[#2c2640] text-[#f8f7ff] text-[10px] sm:text-xs px-3 py-2" title="Увімкнути / вимкнути звук">
+        🔊 ЗВУК: УВІМК
+      </button>
+      <button id="resetTopBtn" class="pixel-btn bg-[#3a2d4d] text-[#ff99c2] text-[10px] sm:text-xs px-3 py-2" title="Почати спочатку">
+        ↻ СКИНУТИ
+      </button>
+    </div>
+  </header>
+
+  <!-- ЕКРАН 1: НАЛАШТУВАННЯ АКОРДІВ ПЕРЕД ГРОЮ -->
+  <section id="settingsScreen" class="w-full max-w-4xl pixel-panel p-5 sm:p-8 flex flex-col animate-pop-in">
+    <div class="text-center mb-5">
+      <h1 class="text-base sm:text-2xl text-[#ffd166] mb-2 leading-relaxed drop-shadow-[0_4px_0_#000]">
+        НАЛАШТУВАННЯ АКОРДІВ
+      </h1>
+      <p class="readable-text text-xl sm:text-2xl text-[#d8d2f0]">
+        Обери акорди та септакорди, які показуватимуться у грі перед стартом
+      </p>
+    </div>
+
+    <!-- Глобальні кнопки вибору -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b-2 border-[#362f4d]">
+      <div class="flex flex-wrap gap-2">
+        <button id="selectAllBtn" class="pixel-btn bg-[#06d6a0] text-[#09201a] text-[10px] sm:text-xs px-3 py-2">
+          ✓ ВИБРАТИ ВСІ
+        </button>
+        <button id="deselectAllBtn" class="pixel-btn bg-[#ef476f] text-white text-[10px] sm:text-xs px-3 py-2">
+          ✖ СКИНУТИ ВСІ
+        </button>
+      </div>
+      <span id="selectedCountBadge" class="readable-text text-xl sm:text-2xl text-[#ffd166]">
+        Вибрано: 0
+      </span>
+    </div>
+
+    <!-- Контейнер груп акордів (генерується JS) -->
+    <div id="chordGroupsContainer" class="flex flex-col gap-5 mb-6 max-h-[52vh] overflow-y-auto pr-1">
+      <!-- Групи акордів -->
+    </div>
+
+    <!-- Повідомлення про помилку, якщо не вибрано жодного акорда -->
+    <p id="settingsError" class="hidden readable-text text-xl sm:text-2xl text-[#ef476f] text-center mb-4">
+      ⚠ Обери хоча б один акорд, щоб почати гру!
+    </p>
+
+    <!-- Кнопка запуску гри -->
+    <div class="flex justify-center">
+      <button id="startGameBtn" class="pixel-btn bg-[#ff4d8d] text-white text-xs sm:text-base px-8 py-4 sm:px-12 sm:py-5 tracking-wider">
+        ▶ ПОЧАТИ ГРУ
+      </button>
+    </div>
+  </section>
+
+  <!-- ЕКРАН 2: ОСНОВНА ІГРОВА ЗОНА -->
+  <main id="gameScreen" class="hidden w-full max-w-4xl pixel-panel p-5 sm:p-8 flex flex-col items-center text-center relative animate-pop-in">
+    <!-- Заголовок та підказка статусу -->
+    <h1 class="text-base sm:text-2xl text-[#ffd166] mb-2 leading-relaxed drop-shadow-[0_4px_0_#000]">
+      5 СЕРДЕЧОК
+    </h1>
+    <p id="statusText" class="readable-text text-xl sm:text-2xl text-[#d8d2f0] mb-5">
+      Натисни «ПОКАЗАТИ АКОРД» — з’явиться схема і піде відлік!
+    </p>
+
+    <!-- Ряд із 5 піксельних сердечок -->
+    <div id="heartsRow" class="w-full flex items-center justify-center gap-2 sm:gap-5 md:gap-6 mb-6 py-1">
+      <!-- Сердечка рендеряться через JS -->
+    </div>
+
+    <!-- Ігровий блок: Картка акорду + Таймер -->
+    <div class="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-center mb-6">
+      <!-- Картка акорду з SVG-схемою -->
+      <div class="bg-[#0e0c15] border-4 border-black p-4 shadow-[inset_0_4px_0_rgba(0,0,0,0.6)] flex flex-col items-center justify-center min-h-[260px]">
+        <div id="chordCardPlaceholder" class="flex flex-col items-center justify-center text-[#7a6d9c]">
+          <span class="text-4xl mb-3">?</span>
+          <span class="readable-text text-xl sm:text-2xl">Тут з’явиться акорд</span>
+        </div>
+        <div id="chordCardContent" class="hidden flex-col items-center justify-center w-full animate-pop-in">
+          <div class="flex items-baseline gap-2 mb-1">
+            <span id="chordNameDisplay" class="text-2xl sm:text-3xl text-[#ffd166]">D</span>
+            <span id="chordCategoryDisplay" class="readable-text text-lg text-[#ff99c2]">Мажор</span>
+          </div>
+          <div id="chordDiagramBox" class="bg-[#fcfaf6] border-4 border-black p-2 rounded-sm mt-1">
+            <!-- SVG-схема аплікатури -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Блок таймера -->
+      <div class="bg-[#0e0c15] border-4 border-black px-6 py-6 shadow-[inset_0_4px_0_rgba(0,0,0,0.6)] flex flex-col items-center justify-center min-h-[260px]">
+        <span class="text-[10px] sm:text-xs text-[#9b8ec4] mb-3 tracking-widest">ТАЙМЕР</span>
+        <div id="timerDisplay" class="text-6xl sm:text-7xl text-[#f8f7ff] tabular-nums leading-none mb-4">
+          3
+        </div>
+        <p id="heartsLeftText" class="readable-text text-xl sm:text-2xl text-[#ff99c2]">
+          Цілих сердечок: 5 / 5
+        </p>
+        <p id="activePoolInfo" class="readable-text text-lg text-[#9b8ec4] mt-1">
+          Акордів у грі: 0
+        </p>
+      </div>
+    </div>
+
+    <!-- Кнопка запуску раунду -->
+    <div id="startControls" class="flex flex-col items-center gap-3 w-full">
+      <button id="showChordBtn" class="pixel-btn bg-[#ff4d8d] text-white text-xs sm:text-base px-7 py-4 sm:px-10 sm:py-5 tracking-wider">
+        🎸 ПОКАЗАТИ АКОРД
+      </button>
+    </div>
+
+    <!-- Кнопки вибору (з'являються після 0) -->
+    <div id="choiceControls" class="hidden w-full max-w-xl flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 animate-pop-in">
+      <button id="hurrahBtn" class="pixel-btn w-full sm:w-1/2 bg-[#06d6a0] text-[#09201a] text-sm sm:text-lg px-6 py-5 tracking-wider">
+        ★ УРА!
+      </button>
+      <button id="ehBtn" class="pixel-btn w-full sm:w-1/2 bg-[#ef476f] text-white text-sm sm:text-lg px-6 py-5 tracking-wider">
+        ✖ ЄХ-ЄХ-ЄХ
+      </button>
+    </div>
+  </main>
+
+  <!-- Модальне вікно завдання (коли всі 5 сердечок втрачено) -->
+  <div id="taskModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="pixel-panel w-full max-w-2xl p-6 sm:p-10 text-center animate-pop-in relative border-[#ffd166]">
+      <div class="inline-block bg-[#ef476f] text-white text-[10px] sm:text-xs px-4 py-2 border-2 border-black mb-5 shadow-[0_4px_0_#000]">
+        УСІ 5 СЕРДЕЧОК РОЗБИТО!
+      </div>
+      
+      <h2 class="text-base sm:text-xl text-[#ffd166] mb-5 leading-relaxed">
+        ТВОЄ ЗАВДАННЯ:
+      </h2>
+
+      <div class="bg-[#0e0c15] border-4 border-black p-5 sm:p-7 mb-7 min-h-[120px] flex items-center justify-center">
+        <p id="taskText" class="readable-text text-2xl sm:text-4xl text-[#ffffff] leading-snug">
+          ...
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button id="anotherTaskBtn" class="pixel-btn w-full sm:w-1/2 bg-[#ffd166] text-[#1f1b2e] text-xs sm:text-sm px-5 py-4">
+          🎲 ІНШЕ ЗАВДАННЯ
+        </button>
+        <button id="playAgainBtn" class="pixel-btn w-full sm:w-1/2 bg-[#06d6a0] text-[#09201a] text-xs sm:text-sm px-5 py-4">
+          ↻ ГРАТИ ЗНОВУ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- ПОВНА БАЗА ГІТАРНИХ АКОРДІВ ---
+    // Формат:
+    // frets: масив із 6 чисел (від 6-ї E до 1-ї e): -1 = заглушена (X), 0 = відкрита (O), >0 = номер ладу
+    // fingers: масив із 6 чисел (0 = не затискається / відкрита, 1..4 = номер пальця)
+    // baseFret: початковий лад відображення (1 для відкритих позицій)
+    // barre: необов'язковий масив смуг баре { fret, fromString (1..6), toString (1..6), finger }
+    const CHORD_GROUPS = [
+      { id: 'major', title: 'Мажорні акорди', color: '#ffd166' },
+      { id: 'minor', title: 'Мінорні акорди', color: '#ff99c2' },
+      { id: 'dom7', title: 'Септакорди (7)', color: '#70d6ff' },
+      { id: 'min7', title: 'Мінорні септакорди (m7)', color: '#c77dff' },
+      { id: 'maj7', title: 'Великі мажорні (maj7)', color: '#06d6a0' }
+    ];
+
+    const CHORDS = [
+      // Мажорні
+      { id: 'C', name: 'C', group: 'major', label: 'Мажор', frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { id: 'D', name: 'D', group: 'major', label: 'Мажор', frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1 },
+      { id: 'E', name: 'E', group: 'major', label: 'Мажор', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], baseFret: 1 },
+      { id: 'F', name: 'F', group: 'major', label: 'Мажор', frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], baseFret: 1, barre: [{ fret: 1, from: 6, to: 1, finger: 1 }] },
+      { id: 'G', name: 'G', group: 'major', label: 'Мажор', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], baseFret: 1 },
+      { id: 'A', name: 'A', group: 'major', label: 'Мажор', frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1 },
+      { id: 'B', name: 'B', group: 'major', label: 'Мажор', frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], baseFret: 2, barre: [{ fret: 2, from: 5, to: 1, finger: 1 }] },
+
+      // Мінорні
+      { id: 'Cm', name: 'Cm', group: 'minor', label: 'Мінор', frets: [-1, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1], baseFret: 3, barre: [{ fret: 3, from: 5, to: 1, finger: 1 }] },
+      { id: 'Dm', name: 'Dm', group: 'minor', label: 'Мінор', frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+      { id: 'Em', name: 'Em', group: 'minor', label: 'Мінор', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], baseFret: 1 },
+      { id: 'Fm', name: 'Fm', group: 'minor', label: 'Мінор', frets: [1, 3, 3, 1, 1, 1], fingers: [1, 3, 4, 1, 1, 1], baseFret: 1, barre: [{ fret: 1, from: 6, to: 1, finger: 1 }] },
+      { id: 'Gm', name: 'Gm', group: 'minor', label: 'Мінор', frets: [3, 5, 5, 3, 3, 3], fingers: [1, 3, 4, 1, 1, 1], baseFret: 3, barre: [{ fret: 3, from: 6, to: 1, finger: 1 }] },
+      { id: 'Am', name: 'Am', group: 'minor', label: 'Мінор', frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], baseFret: 1 },
+      { id: 'Bm', name: 'Bm', group: 'minor', label: 'Мінор', frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], baseFret: 2, barre: [{ fret: 2, from: 5, to: 1, finger: 1 }] },
+
+      // Домінантсептакорди (7)
+      { id: 'C7', name: 'C7', group: 'dom7', label: 'Септакорд', frets: [-1, 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0], baseFret: 1 },
+      { id: 'D7', name: 'D7', group: 'dom7', label: 'Септакорд', frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], baseFret: 1 },
+      { id: 'E7', name: 'E7', group: 'dom7', label: 'Септакорд', frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], baseFret: 1 },
+      { id: 'F7', name: 'F7', group: 'dom7', label: 'Септакорд', frets: [1, 3, 1, 2, 1, 1], fingers: [1, 3, 1, 2, 1, 1], baseFret: 1, barre: [{ fret: 1, from: 6, to: 1, finger: 1 }] },
+      { id: 'G7', name: 'G7', group: 'dom7', label: 'Септакорд', frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1], baseFret: 1 },
+      { id: 'A7', name: 'A7', group: 'dom7', label: 'Септакорд', frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 1, 0, 2, 0], baseFret: 1 },
+      { id: 'B7', name: 'B7', group: 'dom7', label: 'Септакорд', frets: [-1, 2, 1, 2, 0, 2], fingers: [0, 2, 1, 3, 0, 4], baseFret: 1 },
+
+      // Мінорні септакорди (m7)
+      { id: 'Am7', name: 'Am7', group: 'min7', label: 'Мінор 7', frets: [-1, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0], baseFret: 1 },
+      { id: 'Dm7', name: 'Dm7', group: 'min7', label: 'Мінор 7', frets: [-1, -1, 0, 2, 1, 1], fingers: [0, 0, 0, 2, 1, 1], baseFret: 1, barre: [{ fret: 1, from: 2, to: 1, finger: 1 }] },
+      { id: 'Em7', name: 'Em7', group: 'min7', label: 'Мінор 7', frets: [0, 2, 0, 0, 0, 0], fingers: [0, 2, 0, 0, 0, 0], baseFret: 1 },
+      { id: 'Bm7', name: 'Bm7', group: 'min7', label: 'Мінор 7', frets: [-1, 2, 4, 2, 3, 2], fingers: [0, 1, 3, 1, 2, 1], baseFret: 2, barre: [{ fret: 2, from: 5, to: 1, finger: 1 }] },
+
+      // Великі мажорні септакорди (maj7)
+      { id: 'Cmaj7', name: 'Cmaj7', group: 'maj7', label: 'Великий мажор 7', frets: [-1, 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0], baseFret: 1 },
+      { id: 'Dmaj7', name: 'Dmaj7', group: 'maj7', label: 'Великий мажор 7', frets: [-1, -1, 0, 2, 2, 2], fingers: [0, 0, 0, 1, 1, 1], baseFret: 1, barre: [{ fret: 2, from: 3, to: 1, finger: 1 }] },
+      { id: 'Fmaj7', name: 'Fmaj7', group: 'maj7', label: 'Великий мажор 7', frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0], baseFret: 1 },
+      { id: 'Gmaj7', name: 'Gmaj7', group: 'maj7', label: 'Великий мажор 7', frets: [3, 2, 0, 0, 0, 2], fingers: [3, 2, 0, 0, 0, 1], baseFret: 1 },
+      { id: 'Amaj7', name: 'Amaj7', group: 'maj7', label: 'Великий мажор 7', frets: [-1, 0, 2, 1, 2, 0], fingers: [0, 0, 2, 1, 3, 0], baseFret: 1 }
+    ];
+
+    // --- Список веселих завдань для учня ---
+    const TASKS = [
+      "Розкажи смішний анекдот!",
+      "Зроби 10 присідань!",
+      "Заспівай коротку колядку (наприклад, «Нова радість стала» або «Добрий вечір тобі»)!",
+      "Розкажи свій улюблений вірш із Біблії!",
+      "Зіграй будь-який акорд або мелодію з закритими очима!",
+      "Назви 3 факти про себе, які ще ніхто тут не знає!",
+      "Промов скоромовку 3 рази поспіль без помилок!",
+      "Намалюй у повітрі сніжинку або гітару, а всі вгадують!",
+      "Зроби 5 віджимань або 15 секунд у планці!",
+      "Похвали сусіда справа трьома щирими компліментами!",
+      "Заспівай приспів «Deck the Halls» як оперний співак!",
+      "Вгадай пісню, яку хтось настукає по столу!"
+    ];
+
+    // --- Стан гри ---
+    const TOTAL_HEARTS = 5;
+    let selectedChordIds = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Dm', 'Em', 'A7', 'D7', 'E7', 'G7']);
+    let cracked = [false, false, false, false, false];
+    let currentIndex = 0;
+    let timerValue = 3;
+    let timerInterval = null;
+    let isCounting = false;
+    let isMuted = false;
+    let lastTaskIndex = -1;
+    let lastChordId = null;
+
+    // --- Елементи DOM ---
+    const settingsScreen = document.getElementById('settingsScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const chordGroupsContainer = document.getElementById('chordGroupsContainer');
+    const selectedCountBadge = document.getElementById('selectedCountBadge');
+    const settingsError = document.getElementById('settingsError');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const deselectAllBtn = document.getElementById('deselectAllBtn');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+
+    const heartsRow = document.getElementById('heartsRow');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const statusText = document.getElementById('statusText');
+    const heartsLeftText = document.getElementById('heartsLeftText');
+    const activePoolInfo = document.getElementById('activePoolInfo');
+    const startControls = document.getElementById('startControls');
+    const showChordBtn = document.getElementById('showChordBtn');
+    const choiceControls = document.getElementById('choiceControls');
+    const hurrahBtn = document.getElementById('hurrahBtn');
+    const ehBtn = document.getElementById('ehBtn');
+
+    const chordCardPlaceholder = document.getElementById('chordCardPlaceholder');
+    const chordCardContent = document.getElementById('chordCardContent');
+    const chordNameDisplay = document.getElementById('chordNameDisplay');
+    const chordCategoryDisplay = document.getElementById('chordCategoryDisplay');
+    const chordDiagramBox = document.getElementById('chordDiagramBox');
+
+    const taskModal = document.getElementById('taskModal');
+    const taskText = document.getElementById('taskText');
+    const anotherTaskBtn = document.getElementById('anotherTaskBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const resetTopBtn = document.getElementById('resetTopBtn');
+
+    // --- Генератор SVG-схеми аплікатури гітарного акорду ---
+    function createChordSVG(chord) {
+      const width = 160;
+      const height = 175;
+      const startX = 32;
+      const startY = 30;
+      const stringGap = 20;
+      const fretCount = 4;
+      const fretGap = 31;
+      const gridW = stringGap * 5;
+      const gridH = fretGap * fretCount;
+      const baseFret = chord.baseFret || 1;
+
+      let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" aria-label="Аплікатура акорду ${chord.name}">`;
+
+      // Верхній поріжок (жирний на 1-му ладу, тонкий на інших)
+      if (baseFret === 1) {
+        svg += `<rect x="${startX - 1}" y="${startY - 5}" width="${gridW + 2}" height="6" fill="#1c1917"/>`;
+      } else {
+        svg += `<line x1="${startX}" y1="${startY}" x2="${startX + gridW}" y2="${startY}" stroke="#57534e" stroke-width="2"/>`;
+        svg += `<text x="${startX - 11}" y="${startY + fretGap * 0.65}" font-family="sans-serif" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end">${baseFret}fr</text>`;
+      }
+
+      // Горизонтальні лади
+      for (let f = 1; f <= fretCount; f++) {
+        const y = startY + f * fretGap;
+        svg += `<line x1="${startX}" y1="${y}" x2="${startX + gridW}" y2="${y}" stroke="#a8a29e" stroke-width="2"/>`;
+      }
+
+      // Вертикальні струни (6..1 зліва направо)
+      const strokeWidths = [2.6, 2.2, 1.9, 1.6, 1.3, 1.0];
+      for (let s = 0; s < 6; s++) {
+        const x = startX + s * stringGap;
+        svg += `<line x1="${x}" y1="${startY}" x2="${x}" y2="${startY + gridH}" stroke="#44403c" stroke-width="${strokeWidths[s]}"/>`;
+      }
+
+      // Мітки X (заглушена) та O (відкрита) над поріжком
+      for (let s = 0; s < 6; s++) {
+        const x = startX + s * stringGap;
+        const fret = chord.frets[s];
+        if (fret === -1) {
+          svg += `<line x1="${x - 5}" y1="${startY - 19}" x2="${x + 5}" y2="${startY - 9}" stroke="#b9382c" stroke-width="2.2"/>`;
+          svg += `<line x1="${x + 5}" y1="${startY - 19}" x2="${x - 5}" y2="${startY - 9}" stroke="#b9382c" stroke-width="2.2"/>`;
+        } else if (fret === 0) {
+          svg += `<circle cx="${x}" cy="${startY - 14}" r="5.5" fill="none" stroke="#1f4e3d" stroke-width="2.2"/>`;
+        }
+      }
+
+      // Баре (якщо є)
+      if (chord.barre && chord.barre.length > 0) {
+        chord.barre.forEach(b => {
+          const relFret = b.fret - baseFret + 1;
+          const y = startY + (relFret - 0.5) * fretGap;
+          const leftIdx = 6 - b.from;
+          const rightIdx = 6 - b.to;
+          const x1 = startX + leftIdx * stringGap - 9;
+          const x2 = startX + rightIdx * stringGap + 9;
+          svg += `<rect x="${x1}" y="${y - 9}" width="${x2 - x1}" height="18" rx="9" fill="#1f4e3d"/>`;
+        });
+      }
+
+      // Ноти (кружечки) та номери пальців 1..4
+      for (let s = 0; s < 6; s++) {
+        const fret = chord.frets[s];
+        if (fret <= 0) continue;
+        const relFret = fret - baseFret + 1;
+        if (relFret < 1 || relFret > fretCount) continue;
+
+        const x = startX + s * stringGap;
+        const y = startY + (relFret - 0.5) * fretGap;
+        const finger = chord.fingers[s] || '';
+
+        svg += `<circle cx="${x}" cy="${y}" r="9.5" fill="#1f4e3d"/>`;
+        if (finger) {
+          svg += `<text x="${x}" y="${y + 4}" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">${finger}</text>`;
+        }
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // --- Рендер меню налаштувань ---
+    function renderSettings() {
+      chordGroupsContainer.innerHTML = '';
+
+      CHORD_GROUPS.forEach(group => {
+        const groupChords = CHORDS.filter(c => c.group === group.id);
+        const allSelected = groupChords.every(c => selectedChordIds.has(c.id));
+
+        const block = document.createElement('div');
+        block.className = 'bg-[#151221] border-4 border-black p-4';
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-center justify-between gap-2 mb-3';
+        header.innerHTML = `
+          <h3 class="text-[11px] sm:text-xs tracking-wide" style="color:${group.color}">${group.title}</h3>
+          <button data-group="${group.id}" class="group-toggle-btn pixel-btn text-[9px] sm:text-[10px] px-2.5 py-1.5 ${allSelected ? 'bg-[#ffd166] text-[#1f1b2e]' : 'bg-[#2c2640] text-[#f8f7ff]'}">
+            ${allSelected ? 'ЗНЯТИ ГРУПУ' : 'ВИБРАТИ ГРУПУ'}
+          </button>
+        `;
+        block.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-2';
+
+        groupChords.forEach(chord => {
+          const isSelected = selectedChordIds.has(chord.id);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.dataset.chordId = chord.id;
+          chip.className = `chord-chip text-xs sm:text-sm px-3 py-2 font-sans font-bold ${isSelected ? 'selected' : 'unselected'}`;
+          chip.textContent = chord.name;
+          chip.addEventListener('click', () => {
+            if (selectedChordIds.has(chord.id)) {
+              selectedChordIds.delete(chord.id);
+            } else {
+              selectedChordIds.add(chord.id);
+            }
+            settingsError.classList.add('hidden');
+            renderSettings();
+          });
+          grid.appendChild(chip);
+        });
+
+        block.appendChild(grid);
+        chordGroupsContainer.appendChild(block);
+      });
+
+      // Кнопки перемикання цілої групи
+      chordGroupsContainer.querySelectorAll('.group-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gid = btn.dataset.group;
+          const groupChords = CHORDS.filter(c => c.group === gid);
+          const allSelected = groupChords.every(c => selectedChordIds.has(c.id));
+          groupChords.forEach(c => {
+            if (allSelected) {
+              selectedChordIds.delete(c.id);
+            } else {
+              selectedChordIds.add(c.id);
+            }
+          });
+          settingsError.classList.add('hidden');
+          renderSettings();
+        });
+      });
+
+      selectedCountBadge.textContent = `Вибрано: ${selectedChordIds.size} / ${CHORDS.length}`;
+      activePoolInfo.textContent = `Акордів у грі: ${selectedChordIds.size}`;
+    }
+
+    selectAllBtn.addEventListener('click', () => {
+      CHORDS.forEach(c => selectedChordIds.add(c.id));
+      settingsError.classList.add('hidden');
+      renderSettings();
+    });
+
+    deselectAllBtn.addEventListener('click', () => {
+      selectedChordIds.clear();
+      renderSettings();
+    });
+
+    startGameBtn.addEventListener('click', () => {
+      if (selectedChordIds.size === 0) {
+        settingsError.classList.remove('hidden');
+        soundCrack();
+        return;
+      }
+      settingsError.classList.add('hidden');
+      settingsScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      activePoolInfo.textContent = `Акордів у грі: ${selectedChordIds.size}`;
+      fullReset(false);
+    });
+
+    openSettingsBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      isCounting = false;
+      gameScreen.classList.add('hidden');
+      taskModal.classList.add('hidden');
+      settingsScreen.classList.remove('hidden');
+      renderSettings();
+    });
+
+    // --- Web Audio API (ретро 8-біт звуки) ---
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+        gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function soundTick() { playTone(520, 0.09, 'square', 0.07); }
+    function soundTimerEnd() {
+      playTone(784, 0.12, 'square', 0.09, 0);
+      playTone(1046, 0.2, 'square', 0.09, 0.11);
+    }
+    function soundHurrah() {
+      playTone(523, 0.08, 'triangle', 0.12, 0);
+      playTone(659, 0.08, 'triangle', 0.12, 0.08);
+      playTone(784, 0.08, 'triangle', 0.12, 0.16);
+      playTone(1046, 0.22, 'triangle', 0.12, 0.24);
+    }
+    function soundCrack() {
+      playTone(260, 0.12, 'sawtooth', 0.09, 0);
+      playTone(180, 0.14, 'sawtooth', 0.09, 0.09);
+      playTone(110, 0.22, 'sawtooth', 0.09, 0.18);
+    }
+    function soundFanfare() {
+      playTone(392, 0.12, 'square', 0.08, 0);
+      playTone(523, 0.12, 'square', 0.08, 0.12);
+      playTone(659, 0.12, 'square', 0.08, 0.24);
+      playTone(784, 0.35, 'square', 0.09, 0.36);
+    }
+
+    // --- SVG піксельне серце ---
+    function createHeartSVG(isCracked) {
+      if (!isCracked) {
+        return `
+          <svg class="heart-svg w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20" viewBox="0 0 13 12" xmlns="http://www.w3.org/2000/svg" aria-label="Ціле рожеве серце">
+            <path fill="#000000" d="M2,0 h3 v1 h1 v1 h1 v-1 h1 v-1 h3 v1 h1 v1 h1 v4 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-4 h1 v-1 h1 z"/>
+            <path fill="#ff4d8d" d="M2,1 h3 v1 h1 v1 h1 v-1 h1 v-1 h3 v1 h1 v4 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-4 h1 z"/>
+            <path fill="#d9266a" d="M11,3 h1 v3 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h1 v-1 h1 v-1 h1 v-1 h1 v-1 h1 z"/>
+            <rect x="2" y="2" width="2" height="1" fill="#ffc2d9"/>
+            <rect x="2" y="3" width="1" height="2" fill="#ffc2d9"/>
+            <rect x="3" y="2" width="1" height="1" fill="#ffffff"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg class="heart-svg w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 opacity-85" viewBox="0 0 13 12" xmlns="http://www.w3.org/2000/svg" aria-label="Тріснуте серце">
+          <path fill="#000000" d="M2,0 h3 v1 h1 v1 h1 v-1 h1 v-1 h3 v1 h1 v1 h1 v4 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-4 h1 v-1 h1 z"/>
+          <path fill="#7a445d" d="M2,1 h3 v1 h1 v1 h1 v-1 h1 v-1 h3 v1 h1 v4 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-4 h1 z"/>
+          <path fill="#522a3d" d="M11,3 h1 v3 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h1 v-1 h1 v-1 h1 v-1 h1 v-1 h1 z"/>
+          <path fill="#13111c" d="M6,2 h1 v2 h-1 v1 h1 v1 h1 v1 h-1 v1 h-1 v1 h1 v2 h-1 v-1 h-1 v-2 h1 v-1 h1 v-1 h-1 v-1 h-1 v-2 h1 z"/>
+          <rect x="2" y="2" width="1" height="1" fill="#b3889b"/>
+        </svg>
+      `;
+    }
+
+    function renderHearts(animateIndex = -1, animateType = '') {
+      heartsRow.innerHTML = '';
+      cracked.forEach((isCracked, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative flex items-center justify-center p-1';
+        if (!isCracked && idx === currentIndex) wrapper.classList.add('heart-active');
+        if (idx === animateIndex && animateType === 'celebrate') wrapper.classList.add('heart-celebrate');
+        if (idx === animateIndex && animateType === 'crack') wrapper.classList.add('heart-crack-anim');
+        wrapper.innerHTML = createHeartSVG(isCracked);
+        heartsRow.appendChild(wrapper);
+      });
+      const intactCount = cracked.filter(c => !c).length;
+      heartsLeftText.textContent = `Цілих сердечок: ${intactCount} / ${TOTAL_HEARTS}`;
+    }
+
+    function spawnSparkles(targetEl) {
+      const colors = ['#ffd166', '#06d6a0', '#ff99c2', '#ffffff'];
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'sparkle';
+        const angle = (Math.PI * 2 * i) / 12;
+        const dist = 32 + Math.random() * 32;
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.left = '50%';
+        dot.style.top = '50%';
+        dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        targetEl.appendChild(dot);
+        setTimeout(() => dot.remove(), 700);
+      }
+    }
+
+    // --- Показ випадкового акорду + старт таймера ---
+    function pickRandomChord() {
+      const pool = CHORDS.filter(c => selectedChordIds.has(c.id));
+      if (pool.length === 0) return null;
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && candidate.id === lastChordId) {
+        const others = pool.filter(c => c.id !== lastChordId);
+        candidate = others[Math.floor(Math.random() * others.length)];
+      }
+      lastChordId = candidate.id;
+      return candidate;
+    }
+
+    function resetTimerUI() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      isCounting = false;
+      timerValue = 3;
+      timerDisplay.textContent = timerValue;
+      timerDisplay.style.color = '#f8f7ff';
+      choiceControls.classList.add('hidden');
+      startControls.classList.remove('hidden');
+      showChordBtn.disabled = false;
+    }
+
+    function showChordAndStartTimer() {
+      if (isCounting || currentIndex >= TOTAL_HEARTS) return;
+      const chord = pickRandomChord();
+      if (!chord) return;
+
+      // Показуємо акорд
+      chordCardPlaceholder.classList.add('hidden');
+      chordCardContent.classList.remove('hidden');
+      chordCardContent.classList.add('flex');
+      chordCardContent.classList.remove('animate-pop-in');
+      void chordCardContent.offsetWidth;
+      chordCardContent.classList.add('animate-pop-in');
+
+      chordNameDisplay.textContent = chord.name;
+      chordCategoryDisplay.textContent = chord.label;
+      chordDiagramBox.innerHTML = createChordSVG(chord);
+
+      // Змінюємо текст кнопки для наступних раундів
+      showChordBtn.textContent = '🎸 НАСТУПНИЙ АКОРД';
+
+      // Одразу стартуємо таймер на 3 секунди
+      isCounting = true;
+      showChordBtn.disabled = true;
+      timerValue = 3;
+      timerDisplay.textContent = timerValue;
+      timerDisplay.style.color = '#f8f7ff';
+      timerDisplay.classList.remove('timer-tick');
+      void timerDisplay.offsetWidth;
+      timerDisplay.classList.add('timer-tick');
+      statusText.textContent = `Зіграй акорд ${chord.name}! Час пішов...`;
+      soundTick();
+
+      timerInterval = setInterval(() => {
+        timerValue--;
+        timerDisplay.textContent = timerValue;
+        timerDisplay.classList.remove('timer-tick');
+        void timerDisplay.offsetWidth;
+        timerDisplay.classList.add('timer-tick');
+
+        if (timerValue > 0) {
+          soundTick();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          isCounting = false;
+          timerDisplay.style.color = '#ffd166';
+          soundTimerEnd();
+          startControls.classList.add('hidden');
+          choiceControls.classList.remove('hidden');
+          statusText.textContent = `Час вийшов! Вдалося зіграти ${chord.name}?`;
+        }
+      }, 1000);
+    }
+
+    // --- Кнопки вибору ---
+    hurrahBtn.addEventListener('click', () => {
+      soundHurrah();
+      const activeIdx = currentIndex;
+      resetTimerUI();
+      renderHearts(activeIdx, 'celebrate');
+      const heartWrapper = heartsRow.children[activeIdx];
+      if (heartWrapper) spawnSparkles(heartWrapper);
+      statusText.textContent = 'УРА! Серце ціле! Натисни «НАСТУПНИЙ АКОРД».';
+    });
+
+    ehBtn.addEventListener('click', () => {
+      soundCrack();
+      const crackedIdx = currentIndex;
+      cracked[crackedIdx] = true;
+      currentIndex++;
+
+      resetTimerUI();
+      renderHearts(crackedIdx, 'crack');
+
+      if (currentIndex >= TOTAL_HEARTS) {
+        statusText.textContent = 'Усі 5 сердечок втрачено!';
+        setTimeout(showTaskModal, 550);
+      } else {
+        statusText.textContent = 'Ой! Серце тріснуло... Тисни «НАСТУПНИЙ АКОРД»!';
+      }
+    });
+
+    // --- Модальне вікно завдання ---
+    function pickRandomTask() {
+      let idx = Math.floor(Math.random() * TASKS.length);
+      if (TASKS.length > 1 && idx === lastTaskIndex) {
+        idx = (idx + 1) % TASKS.length;
+      }
+      lastTaskIndex = idx;
+      return TASKS[idx];
+    }
+
+    function showTaskModal() {
+      soundFanfare();
+      taskText.textContent = pickRandomTask();
+      taskModal.classList.remove('hidden');
+    }
+
+    anotherTaskBtn.addEventListener('click', () => {
+      soundTick();
+      taskText.textContent = pickRandomTask();
+    });
+
+    function fullReset(clearChord = true) {
+      cracked = [false, false, false, false, false];
+      currentIndex = 0;
+      lastChordId = null;
+      taskModal.classList.add('hidden');
+      resetTimerUI();
+      if (clearChord) {
+        chordCardPlaceholder.classList.remove('hidden');
+        chordCardContent.classList.add('hidden');
+        chordCardContent.classList.remove('flex');
+      }
+      showChordBtn.textContent = '🎸 ПОКАЗАТИ АКОРД';
+      renderHearts();
+      statusText.textContent = 'Натисни «ПОКАЗАТИ АКОРД» — з’явиться схема і піде відлік!';
+    }
+
+    playAgainBtn.addEventListener('click', () => {
+      soundHurrah();
+      fullReset(true);
+    });
+
+    resetTopBtn.addEventListener('click', () => fullReset(true));
+    showChordBtn.addEventListener('click', showChordAndStartTimer);
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? '🔇 ЗВУК: ВИМК' : '🔊 ЗВУК: УВІМК';
+    });
+
+    // --- Ініціалізація: відкриваємо меню налаштувань перед початком гри ---
+    renderSettings();
+    renderHearts();
+  </script>
+</body>
+</html>
