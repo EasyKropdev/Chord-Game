@@ -62,7 +62,8 @@
       color: var(--ink);
       text-decoration: none;
       box-shadow: 0 18px 48px rgba(0,0,0,.35);
-      transition: transform .28s ease, box-shadow .28s ease, filter .28s ease;
+      transform: translateY(var(--y, 0px)) rotate(var(--r, 0deg)) scale(var(--s, 1));
+      transition: transform .38s cubic-bezier(.22,.8,.28,1), box-shadow .38s ease;
       scroll-snap-align: center;
       -webkit-tap-highlight-color: transparent;
     }
@@ -186,15 +187,19 @@
       outline-offset: 5px;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .card:hover {
-        transform: translateY(-13px) rotate(0deg) scale(1.025);
-        box-shadow: 0 28px 58px rgba(0,0,0,.48);
+    @media (min-width: 701px) {
+      .brand { margin-bottom: clamp(48px, 9vh, 96px); font-size: 1.6rem; }
+    }
+
+    @media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+      .card:nth-child(1) { --r: -2deg; --y: 5px; }
+      .card:nth-child(2) { --r: 1deg; --y: -7px; }
+      .card:nth-child(3) { --r: 2.5deg; --y: 5px; }
+      .card:hover, .card:focus-visible {
+        --r: 0deg; --y: -20px; --s: 1.025;
+        box-shadow: 0 28px 58px rgba(0,0,0,.55);
         z-index: 5;
       }
-      .card:nth-child(1) { transform: rotate(-2deg) translateY(5px); }
-      .card:nth-child(2) { transform: rotate(1deg) translateY(-7px); }
-      .card:nth-child(3) { transform: rotate(2.5deg) translateY(5px); }
     }
 
     /* Телефон: горизонтальна карусель зі свайпом і легким накладанням карток. */
@@ -206,6 +211,7 @@
       }
       .brand { margin-bottom: 20px; }
       .menu {
+        margin-top: 38px;
         justify-content: flex-start;
         overflow-x: auto;
         overflow-y: visible;
@@ -216,9 +222,49 @@
         -webkit-overflow-scrolling: touch;
       }
       .menu::-webkit-scrollbar { display: none; }
-      .card { transform: none !important; }
       .card + .card { margin-left: -17px; }
-      .card:active { transform: scale(.985) !important; }
+      .card.is-active { --y: -14px; z-index: 5; box-shadow: 0 24px 46px rgba(0,0,0,.6); }
+    }
+
+    /* Натискання */
+    .card:active, .card.is-pressed { --s: .96; transition-duration: .12s; }
+
+    /* Завантаження */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,.93);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s;
+    }
+    .loader.is-visible { opacity: 1; visibility: visible; }
+    .loader-ring { position: relative; width: 164px; height: 164px; color: #c6a8fa; }
+    .loader-ring svg { width: 100%; height: 100%; overflow: visible; }
+    .loader-ring span {
+      position: absolute;
+      top: 60px;
+      left: 60px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      transform: rotate(var(--a)) translateY(-66px) rotate(calc(-1 * var(--a)));
+      animation: swap 1.8s ease-in-out infinite;
+    }
+    @keyframes swap {
+      0%, 8% { transform: rotate(var(--a)) translateY(-66px) rotate(calc(-1 * var(--a))); }
+      33%, 41% { transform: rotate(calc(var(--a) + 120deg)) translateY(-66px) rotate(calc(-1 * var(--a) - 120deg)); }
+      66%, 74% { transform: rotate(calc(var(--a) + 240deg)) translateY(-66px) rotate(calc(-1 * var(--a) - 240deg)); }
+      100% { transform: rotate(calc(var(--a) + 360deg)) translateY(-66px) rotate(calc(-1 * var(--a) - 360deg)); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -239,17 +285,9 @@
       <h2>Давай зіграємо</h2>
       <p class="description">Перевір свою швидкість у грі акордів</p>
       <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 190 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M92 35c-25-20-58-2-55 29 2 20 21 30 36 42 9 7 14 15 19 25 5-10 11-18 20-25 15-12 34-22 36-42 3-31-30-49-56-29Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M92 53c-13-12-31-3-29 13 1 11 13 18 22 25 3 3 5 6 7 9 3-3 5-6 8-9 9-7 21-14 22-25 2-16-16-25-30-13Z" fill="currentColor" opacity=".16"/>
-          <path d="M44 130c14-13 29-17 48-17s35 4 49 17l-8 53H52l-8-53Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M58 133c8 8 17 12 34 12s27-4 35-12M65 160h54" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          <path d="M71 184 61 204m58-20 10 20" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-          <path d="M48 80 26 65m116 15 19-17M92 112v-15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          <path d="m22 53 4 12 12-2M157 51l-12 12 13 3" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M22 24c-7 0-12 5-12 12s5 12 12 12 12-5 12-12-5-12-12-12Z" stroke="currentColor" stroke-width="3"/>
-          <path d="M17 37c3 4 8 4 11 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M148 15v19m-8-9h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <svg viewBox="0 0 190 220" xmlns="http://www.w3.org/2000/svg">
+          <path fill="currentColor" shape-rendering="crispEdges" d="M46 47h28v14h14v14h14V61h14V47h28v14h14v14h14v28h-14v14h-14v14h-14v14h-14v14h-14v14H88v-14H74v-14H60v-14H46v-14H32v-14H18V75h14V61h14z"/>
+          <path fill="#fff" opacity=".65" shape-rendering="crispEdges" d="M46 75h28v14H60v14H46z"/>
         </svg>
       </div>
       <div class="card-footer"><span class="dots"><i></i><i></i><i></i></span><span>Грати →</span></div>
@@ -265,18 +303,15 @@
       <p class="description">Наочні схеми для кращого розуміння</p>
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 190 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M55 29h80v153H55z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M55 50h80M55 76h80M55 102h80M55 128h80M55 154h80" stroke="currentColor" stroke-width="3"/>
-          <path d="M68 29v153M84 29v153M100 29v153M116 29v153" stroke="currentColor" stroke-width="2.5"/>
-          <g fill="currentColor">
-            <circle cx="68" cy="63" r="7"/><circle cx="100" cy="89" r="7"/>
-            <circle cx="116" cy="115" r="7"/><circle cx="84" cy="141" r="7"/>
-            <circle cx="132" cy="167" r="7"/>
+          <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M122.9 50.2A66 66 0 0 1 160.7 115.8M155.6 105.3l5.1 10.5 6.9-9.5"/>
+            <path d="M132.9 164.1A66 66 0 0 1 57.1 164.1M68.7 164.9l-11.6-.8 4.8 10.6"/>
+            <path d="M29.3 115.8A66 66 0 0 1 67.1 50.2M60.5 59.8l6.6-9.6-11.6-1.2"/>
+            <circle cx="95" cy="44" r="21"/><circle cx="152" cy="143" r="21"/><circle cx="38" cy="143" r="21"/>
           </g>
-          <path d="M38 29h114M38 182h114" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-          <path d="M28 53 18 64l10 11M162 53l10 11-10 11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M25 105h20m-10-10v20M145 105h20m-10-10v20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          <path d="M72 200c10-8 20-8 30 0s20 8 30 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <g fill="currentColor" font-size="22" font-weight="700" text-anchor="middle">
+            <text x="95" y="52">1</text><text x="152" y="151">3</text><text x="38" y="151">5</text>
+          </g>
         </svg>
       </div>
       <div class="card-footer"><span class="dots"><i></i><i></i><i></i></span><span>Переглянути →</span></div>
@@ -284,7 +319,7 @@
 
     <a class="card" href="explore.html" aria-label="Досліджуй — знайди нові акорди для себе">
       <div class="card-top">
-        <span class="card-mark" aria-hidden="true">✳</span>
+        <span class="card-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12M2.8 2.8l8.4 8.4M11.2 2.8l-8.4 8.4"/></svg></span>
         <span class="menu-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
       <p class="eyebrow">Відкриття 03</p>
@@ -292,17 +327,65 @@
       <p class="description">Знайди нові акорди для себе</p>
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 190 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="82" cy="91" r="53" stroke="currentColor" stroke-width="5"/>
-          <circle cx="82" cy="91" r="39" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 6"/>
-          <path d="m120 130 39 39c7 7 18-4 11-11l-39-39" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
-          <path d="M82 55v72M46 91h72" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
-          <path d="m82 64 7 18 18 9-18 8-7 18-8-18-18-8 18-9 8-18Z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M23 29 34 18m96 9 12-12M21 151l12 12m101-7 10 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="82" cy="91" r="5" fill="currentColor"/>
+          <path stroke="currentColor" stroke-width="1.5" opacity=".55" d="M92 108 52 66M92 108l48-50M92 108l66 30M92 108l-18 68M92 108l-62 30M52 66 26 92M52 66l26-34M140 58l24 28M140 58l-18-30M158 138l-28 40M74 176l56 2M30 138l44 38M52 66l88-8"/>
+          <g fill="currentColor">
+            <circle cx="92" cy="108" r="13"/><circle cx="52" cy="66" r="9"/><circle cx="140" cy="58" r="10"/>
+            <circle cx="158" cy="138" r="8"/><circle cx="74" cy="176" r="8"/><circle cx="30" cy="138" r="6"/>
+            <circle cx="26" cy="92" r="4"/><circle cx="78" cy="32" r="5"/><circle cx="122" cy="28" r="4"/>
+            <circle cx="164" cy="86" r="4"/><circle cx="130" cy="178" r="5"/>
+          </g>
         </svg>
       </div>
       <div class="card-footer"><span class="dots"><i></i><i></i><i></i></span><span>Дослідити →</span></div>
     </a>
   </nav>
+
+  <div class="loader" role="status" aria-label="Завантаження">
+    <div class="loader-ring" aria-hidden="true">
+      <svg viewBox="13 28 164 164" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M122.9 50.2A66 66 0 0 1 160.7 115.8M155.6 105.3l5.1 10.5 6.9-9.5"/>
+        <path d="M132.9 164.1A66 66 0 0 1 57.1 164.1M68.7 164.9l-11.6-.8 4.8 10.6"/>
+        <path d="M29.3 115.8A66 66 0 0 1 67.1 50.2M60.5 59.8l6.6-9.6-11.6-1.2"/>
+      </svg>
+      <span style="--a: 0deg">1</span><span style="--a: 120deg">3</span><span style="--a: 240deg">5</span>
+    </div>
+  </div>
+
+  <script>
+    const menu = document.querySelector('.menu');
+    const cards = [...menu.querySelectorAll('.card')];
+    const loader = document.querySelector('.loader');
+    let timer;
+
+    // Картка по центру каруселі (телефон) висувається вгору
+    function setActive() {
+      const box = menu.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      const distance = card => Math.abs(card.offsetLeft + card.offsetWidth / 2 + box.left - menu.scrollLeft - center);
+      const active = cards.reduce((a, b) => distance(b) < distance(a) ? b : a);
+      cards.forEach(card => card.classList.toggle('is-active', card === active));
+    }
+    menu.style.position = 'relative';
+    menu.addEventListener('scroll', setActive, { passive: true });
+    addEventListener('resize', setActive);
+
+    cards.forEach(card => card.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (timer) return;
+      card.classList.add('is-pressed');
+      loader.classList.add('is-visible');
+      timer = setTimeout(() => location.href = card.href, 1200);
+    }));
+
+    // Скидання при поверненні кнопкою «Назад»
+    addEventListener('pageshow', () => {
+      clearTimeout(timer);
+      timer = null;
+      loader.classList.remove('is-visible');
+      cards.forEach(card => card.classList.remove('is-pressed'));
+      setActive();
+    });
+  </script>
 </body>
 </html>
