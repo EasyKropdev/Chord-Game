@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Guitar Game</title>
 
   <link rel="manifest" href="manifest.json">
@@ -37,7 +37,7 @@
     h1, h2, h3, p { margin: 0; }
     .hidden { display: none !important; }
     header, main { width: 100%; max-width: 620px; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    header { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
     header div { display: flex; gap: 8px; }
     main { margin: auto 0; padding-top: 24px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
 
@@ -177,20 +177,24 @@
       100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
     }
   </style>
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="pages.css?v=3">
+  <script src="nav.js?v=3"></script>
 </head>
-<body>
+<body class="page-play">
 
   <header>
-    <a id="backBtn" class="link" href="index.html">← Головна</a>
     <div>
       <button id="resetTopBtn" class="hidden">Спочатку</button>
-      <button id="muteBtn">Звук: увімк</button>
     </div>
   </header>
 
   <main id="menuScreen" class="animate-pop-in">
-    <h1>5 сердечок</h1>
-    <p id="menuInfo" class="muted"></p>
+    <div class="hero">
+      <p class="eyebrow">Режим 01</p>
+      <h1>5 сердечок</h1>
+      <p id="menuInfo" class="muted"></p>
+    </div>
     <p id="settingsError" class="hidden muted">Обери хоча б один акорд у налаштуваннях.</p>
     <div class="stack">
       <button id="startGameBtn" class="primary">Грати</button>
@@ -248,8 +252,6 @@
       </div>
     </div>
   </div>
-
-  <div id="loader" class="hidden" role="status" aria-label="Завантаження"><span>1</span><span>3</span><span>5</span></div>
 
   <script>
     // --- ПОВНА БАЗА ГІТАРНИХ АКОРДІВ ---
@@ -332,7 +334,6 @@
     let timerValue = 3;
     let timerInterval = null;
     let isCounting = false;
-    let isMuted = false;
     let lastTaskIndex = -1;
     let lastChordId = null;
 
@@ -368,18 +369,14 @@
     const taskText = document.getElementById('taskText');
     const anotherTaskBtn = document.getElementById('anotherTaskBtn');
     const playAgainBtn = document.getElementById('playAgainBtn');
-    const muteBtn = document.getElementById('muteBtn');
     const resetTopBtn = document.getElementById('resetTopBtn');
     const menuScreen = document.getElementById('menuScreen');
     const menuInfo = document.getElementById('menuInfo');
     const doneBtn = document.getElementById('doneBtn');
-    const backBtn = document.getElementById('backBtn');
-    const loader = document.getElementById('loader');
 
     function showScreen(screen) {
       [menuScreen, settingsScreen, gameScreen].forEach(s => s.classList.toggle('hidden', s !== screen));
       resetTopBtn.classList.toggle('hidden', screen !== gameScreen);
-      backBtn.textContent = screen === menuScreen ? '← Головна' : '← Меню';
     }
 
     // --- Генератор SVG-схеми аплікатури гітарного акорду ---
@@ -565,20 +562,6 @@
 
     doneBtn.addEventListener('click', () => showScreen(menuScreen));
 
-    backBtn.addEventListener('click', event => {
-      event.preventDefault();
-      if (menuScreen.classList.contains('hidden')) {
-        resetTimerUI();
-        taskModal.classList.add('hidden');
-        showScreen(menuScreen);
-        return;
-      }
-      loader.classList.remove('hidden');
-      setTimeout(() => location.href = backBtn.href, 600);
-    });
-
-    addEventListener('pageshow', () => loader.classList.add('hidden'));
-
     // --- Web Audio API (ретро 8-біт звуки) ---
     let audioCtx = null;
 
@@ -593,7 +576,6 @@
     }
 
     function playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
-      if (isMuted) return;
       try {
         const ctx = getAudioCtx();
         const osc = ctx.createOscillator();
@@ -839,11 +821,6 @@
 
     resetTopBtn.addEventListener('click', () => fullReset(true));
     showChordBtn.addEventListener('click', showChordAndStartTimer);
-
-    muteBtn.addEventListener('click', () => {
-      isMuted = !isMuted;
-      muteBtn.textContent = isMuted ? 'Звук: вимк' : 'Звук: увімк';
-    });
 
     // --- Ініціалізація: відкривається меню гри ---
     renderSettings();

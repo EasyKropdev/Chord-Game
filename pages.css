@@ -1,0 +1,82 @@
+/* Новий стиль внутрішніх сторінок. Підключається після власних стилів сторінки. */
+:root, :root[data-theme="light"] {
+  --bg: var(--bg-page);
+  --fg: var(--text-primary);
+  --line: var(--border-subtle);
+  --muted: var(--text-secondary);
+}
+
+body {
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-h) + 34px + env(safe-area-inset-bottom));
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+h1, #chordNameDisplay { font-family: var(--font-display); }
+
+button, .link, select {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: transparent;
+  box-shadow: var(--shadow-float);
+}
+@media (hover: hover) { button:hover:not(:disabled), select:hover, .link:hover { border-color: var(--border-subtle); } }
+button:active, .link:active { transform: scale(.98); }
+.primary { background: var(--accent-ink); border-color: transparent; color: var(--on-accent); }
+[data-theme="light"] .primary:hover { background: #2d2f36; }
+
+#loader { z-index: 60; background: var(--bg-page); }
+#loader span { background: var(--accent-ink); color: var(--on-accent); }
+
+/* Шапка сторінки в стилі карток головного меню */
+.page-play { --tone: #c6a8fa; --accent: #5547d9; }
+.page-schemes { --tone: #ffc5a7; --accent: #dc531b; }
+.page-explore { --tone: #c2b174; --accent: #246b4b; }
+.page-profile { --tone: #c6a8fa; --accent: #5547d9; }
+.hero {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--tone);
+  color: #211d29;
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+.hero .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .74rem; font-weight: 650; }
+.hero .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.hero h1 { margin: 0; font-size: 1.5rem; line-height: 1.12; letter-spacing: -.02em; text-align: left; }
+.hero p:not(.eyebrow) { margin: 8px 0 0; font-size: .86rem; line-height: 1.4; color: inherit; }
+.hero--compact { padding: 12px 18px; }
+.hero--compact .eyebrow { margin-bottom: 4px; }
+section h2 { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: -.01em; text-transform: none; color: var(--text-primary); }
+.label { letter-spacing: 0; text-transform: none; font-weight: 650; }
+
+/* Гра */
+.box, section, .bar {
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+#taskModal { background: color-mix(in srgb, var(--bg-page) 90%, transparent); }
+#taskModal .box { background: var(--bg-surface); }
+.chord-chip, .group-head button { background: var(--bg-tint); box-shadow: none; }
+.chord-chip.selected { background: var(--accent-ink); color: var(--on-accent); }
+
+/* Схеми */
+section { padding: 18px 12px; }
+div.note, button.note, select { background: var(--bg-tint); box-shadow: none; }
+
+/* Досліджуй */
+body.page-explore { min-height: 0; }
+.page-explore .bar { padding: 5px; border-radius: var(--radius-pill); }
+.keys { position: relative; }
+.keys-pill { position: absolute; inset: 0 auto 0 0; width: calc(100% / 12); border-radius: var(--radius-pill); background: var(--accent-ink); transition: transform .38s cubic-bezier(.34, 1.4, .5, 1); }
+.keys button { position: relative; flex: 1; min-width: 0; height: 36px; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--text-secondary); font-size: .8rem; white-space: nowrap; transition: color .25s, transform .12s; }
+.keys button.on { color: var(--on-accent); font-size: .85rem; }
+footer b { color: var(--text-primary); }
+#graph text { font-size: 14px; }
+#graph g.var text { font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .keys-pill { transition: none; } }

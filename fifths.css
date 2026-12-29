@@ -1,0 +1,101 @@
+/* Кварто-квінтове коло: неомінімалізм. Решта токенів — з theme.css */
+.fifths {
+  --sector-default: #232429;
+  --sector-gap: var(--bg-page);
+  --ink-on-muted: #d1d5db;
+  --role-tonic: #8e96d6;
+  --role-major: #8c8fa3;
+  --role-minor: #535670;
+  --role-dim: #21243d;
+  --ink-dark: #141518;
+  --ink-light: #ffffff;
+
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fifths[hidden] { display: none; }
+[data-theme="light"] .fifths {
+  --sector-default: #e8eaf3;
+  --ink-on-muted: #2d2f36;
+}
+body.page-explore.is-circle { height: auto; min-height: 100vh; min-height: 100dvh; }
+body.is-circle > .bar, body.is-circle > footer { display: none; }
+
+/* Коло */
+.fifths svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fifths .track { fill: none; }
+.fifths path { stroke: var(--sector-gap); stroke-width: 3; stroke-linejoin: round; }
+.fifths .hub circle { stroke: transparent; filter: drop-shadow(0 6px 12px rgba(20, 21, 24, .14)); }
+.fifths text { text-anchor: middle; dominant-baseline: central; pointer-events: none; fill: var(--ink-on-muted); font-weight: 650; }
+.fifths .btn { cursor: pointer; outline: none; }
+.fifths .btn path { fill: var(--sector-default); transition: fill .3s; }
+.fifths .btn { transition: transform .12s; }
+.fifths .btn:active, .fifths .hub:active { transform: scale(.98); }
+.fifths .tonic path { fill: var(--role-tonic); }
+.fifths .maj path { fill: var(--role-major); }
+.fifths .min path { fill: var(--role-minor); }
+.fifths .dim-chord path { fill: var(--role-dim); }
+/* на темній темі зменшений інакше зливається з фоном */
+:where(:root:not([data-theme="light"])) .fifths .dim-chord path { stroke: var(--role-tonic); stroke-width: 1.5; }
+.fifths .btn:focus-visible path, .fifths .hub:focus-visible circle { stroke: var(--text-primary); stroke-width: 2.5; }
+.fifths :is(.tonic, .maj) text { fill: var(--ink-dark); }
+.fifths :is(.min, .dim-chord) text { fill: var(--ink-light); }
+.fifths .major text { font-size: 17px; }
+.fifths .minor text { font-size: 14px; }
+.fifths .acc { fill: var(--sector-default); }
+.fifths .acc-label { font-size: 11px; font-weight: 600; fill: var(--text-secondary); }
+.fifths .degree { font-size: 12px; font-weight: 500; fill: var(--text-secondary); }
+.fifths .degree.inner { font-size: 9px; }
+.fifths .hub { cursor: pointer; outline: none; transition: transform .12s; }
+.fifths .hub circle { fill: var(--bg-surface); }
+.fifths .hub line { stroke: var(--border-subtle); stroke-width: 1; }
+.fifths .hub .tone { font-size: 20px; fill: var(--text-primary); }
+.fifths .hub .lad { font-size: 10px; fill: var(--text-secondary); }
+
+/* Картка інтервалів */
+.scale-card { padding: 20px; border-radius: var(--radius-card); background: var(--bg-surface); box-shadow: var(--shadow-card); }
+.scale-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.scale-head h2 { margin: 0; font-size: 1.25rem; color: var(--text-primary); }
+.lad-switch { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-control); background: var(--bg-tint); }
+.lad-switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: var(--text-secondary); }
+.lad-switch button[aria-pressed="true"] { background: var(--accent-ink); color: var(--on-accent); }
+.lad-switch button:active { transform: scale(.98); }
+
+/* Шкала: відстань між нотами пропорційна півтонам. Мобільні — вертикальна */
+.scale { --u: 36px; --h: 32px; position: relative; height: calc(12 * var(--u) + var(--h)); margin: 0; padding: 0; list-style: none; }
+.scale::before { content: ""; position: absolute; left: 37px; top: calc(var(--h) / 2); bottom: calc(var(--h) / 2); width: 2px; background: var(--bg-tint); }
+.scale li { position: absolute; left: 0; right: 0; top: calc(var(--at) * var(--u)); height: var(--h); display: flex; align-items: center; }
+.scale li::after { content: ""; position: absolute; left: 33px; width: 10px; height: 2px; border-radius: 2px; background: var(--text-muted); }
+.scale b { order: 1; flex: 1; margin-left: 58px; line-height: var(--h); padding-left: 16px; border-radius: var(--radius-pill); background: var(--bg-tint); color: var(--text-primary); font-size: .9rem; }
+.scale li:is(:first-child, :last-child) b { background: var(--role-tonic); color: var(--ink-dark); }
+.scale small { width: 20px; text-align: center; color: var(--text-secondary); font-size: .72rem; }
+.scale i { position: absolute; z-index: 1; left: 38px; top: calc(var(--h) / 2 + var(--step) * var(--u) / 2); translate: -50% -50%; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-surface); box-shadow: var(--shadow-float); color: var(--text-primary); text-align: center; font: 700 .68rem/18px system-ui, sans-serif; font-style: normal; }
+
+@media (max-width: 899px) {
+  .fifths svg { width: calc(100% + 20px); margin: 0 -10px; }
+}
+
+/* ПК: бар ладу й шкала зліва, коло справа */
+@media (min-width: 900px) {
+  .fifths { --sector-gap: var(--bg-surface); max-width: 1040px; margin: auto; display: grid; grid-template-columns: 480px minmax(0, 1fr); align-items: center; gap: 24px; }
+  .fifths svg { grid-area: 1 / 2; box-sizing: border-box; max-height: calc(100dvh - 130px); padding: 20px; border-radius: var(--radius-card); background: var(--bg-surface); box-shadow: var(--shadow-card); }
+  .scale-card { grid-area: 1 / 1; padding: 24px 20px; }
+
+  .scale { --h: 32px; container-type: inline-size; height: 92px; margin: 0 15px; }
+  .scale::before { left: 0; right: 0; top: 49px; bottom: auto; width: auto; height: 2px; }
+  .scale li { right: auto; top: 0; left: calc(var(--at) / 12 * 100%); translate: -50% 0; width: 30px; height: 92px; flex-direction: column; align-items: center; }
+  .scale li::after { left: 14px; top: 45px; width: 2px; height: 10px; }
+  .scale b { order: 0; flex: none; width: 30px; margin: 0; padding: 0; text-align: center; font-size: .8rem; }
+  .scale small { margin-top: 36px; }
+  .scale i { left: calc(50% + var(--step) * 100cqw / 24); top: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fifths * { transition: none !important; }
+}

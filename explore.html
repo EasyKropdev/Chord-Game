@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <title>Guitar Room — Досліджуй</title>
   <link rel="manifest" href="manifest.json">
@@ -29,17 +29,21 @@
     input[type=range]::-moz-range-track { height: 2px; background: var(--line); }
     input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; }
 
-    svg { flex: 1; width: 100%; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
-    line { stroke: #555; stroke-width: 1; transition: opacity .2s, stroke .2s; }
-    line.var { stroke-dasharray: 3 4; }
-    line.hot { stroke: #fff; }
-    g { cursor: grab; transition: opacity .2s; }
-    circle { fill: #fff; }
-    g.var circle { fill: #777; }
-    g.sel circle { fill: #fff; stroke: #fff; stroke-width: 8; stroke-opacity: .2; }
-    text { fill: #fff; font-size: 12px; font-weight: 600; text-anchor: middle; pointer-events: none; }
-    g.var text { fill: #aaa; font-size: 11px; }
+    #graph { flex: 1; width: 100%; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #graph line { stroke: var(--text-muted); stroke-width: 1; transition: opacity .2s, stroke .2s; }
+    #graph line.var { stroke-dasharray: 3 4; }
+    #graph line.hot { stroke: var(--text-primary); }
+    #graph g { cursor: grab; transition: opacity .2s; }
+    #graph circle { fill: var(--text-primary); }
+    #graph g.var circle { fill: var(--text-muted); }
+    #graph g.sel circle { fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 8; stroke-opacity: .2; }
+    #graph text { fill: var(--text-primary); font-size: 12px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+    #graph g.var text { fill: var(--text-secondary); font-size: 11px; }
     .dim { opacity: .18; }
+    #graph line.more { opacity: .3; }
+    #graph line.dim { opacity: .08; }
+    #graph line.more.hot { opacity: 1; }
+    svg[hidden] { display: none; }
     footer { min-height: 40px; text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.45; }
     footer b { color: #fff; }
 
@@ -50,32 +54,30 @@
     #loader span:nth-child(3) { animation-delay: .24s; }
     @keyframes jump { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px); } }
   </style>
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="pages.css?v=4">
+  <link rel="stylesheet" href="fifths.css?v=2">
+  <script src="nav.js?v=3"></script>
+  <script src="fifths.js?v=2"></script>
 </head>
-<body>
-  <header>
-    <a id="back" class="link" href="index.html">← Меню</a>
-    <button id="modeBtn">Мажор</button>
-    <button id="muteBtn">Звук: увімк</button>
-  </header>
-
+<body class="page-explore">
   <div class="bar">
-    <div id="keys" class="keys"></div>
-    <input id="slider" type="range" min="0" max="11" step="1" value="0" aria-label="Тональність">
+    <div id="keys" class="keys" role="group" aria-label="Тональність"><span id="pill" class="keys-pill" aria-hidden="true"></span></div>
   </div>
 
   <svg id="graph"></svg>
+  <div id="circle" class="fifths" hidden></div>
   <footer id="info"></footer>
-  <div id="loader" hidden><span>1</span><span>3</span><span>5</span></div>
 
   <script>
     const $ = id => document.getElementById(id);
     const LETTERS = 'CDEFGAB';
     const SEMI = [0, 2, 4, 5, 7, 9, 11];
     const KEYS = {
-      major: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'],
+      major: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'],
       minor: ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B']
     };
-    const TYPES = { '': [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], sus4: [0, 5, 7] };
+    const TYPES = { '': [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], sus4: [0, 5, 7], sus2: [0, 2, 7], '7sus4': [0, 5, 7, 10], 'm7♭5': [0, 3, 6, 10], dim7: [0, 3, 6, 9] };
 
     // Акорд: [ступінь (0–6), півтони від тоніки, тип, позначення]
     // Варіація: [..., з яким основним пов'язана, пояснення]
@@ -89,8 +91,27 @@
           [4, 7, 'sus4', 'Vsus4', 4, 'затримка перед V'], [1, 2, 'm7', 'ii7', 1, 'плавний перехід у V'],
           [5, 9, 'm7', 'vi7', 5, 'м’який мінор'], [1, 2, '7', 'V7/V', 4, 'веде у V'],
           [2, 4, '7', 'V7/vi', 5, 'веде у vi'], [3, 5, 'm', 'iv', 0, 'сумний відтінок із мінору'],
-          [6, 10, '', '♭VII', 3, 'рок-відтінок']
-        ]
+          [6, 10, '', '♭VII', 3, 'рок-відтінок'],
+          [5, 9, '7', 'V7/ii', 1, 'веде у ii'], [0, 0, '7', 'V7/IV', 3, 'веде у IV'],
+          [6, 11, '7', 'V7/iii', 2, 'веде у iii'], [2, 4, 'm7', 'iii7', 5, 'плавно у vi'],
+          [5, 8, '', '♭VI', 4, 'драматичний підхід до V'], [2, 3, '', '♭III', 3, 'запозичений із мінору'],
+          [6, 11, 'm7♭5', 'viiø7', 6, 'напівзменшений, тягне в I або iii'], [0, 1, 'dim7', '♯i°7', 1, 'прохідний у ii'],
+          [3, 6, 'dim7', '♯iv°7', 4, 'прохідний у V'], [4, 8, 'dim7', '♯v°7', 5, 'прохідний у vi'],
+          [0, 0, 'sus2', 'Isus2', 0, 'повітряна тоніка'], [1, 2, 'sus4', 'IIsus4', 1, 'напруга перед ii'],
+          [3, 5, 'sus2', 'IVsus2', 3, 'прозорий IV'], [5, 9, 'sus4', 'VIsus4', 5, 'напруга перед vi'],
+          [4, 7, '7sus4', 'V7sus4', 4, 'м’яка домінанта']
+        ],
+        // подальші зв’язки між варіаціями та іншими акордами
+        more: {
+          ii7: ['V7', 'iii7', 'IVmaj7', 'V7/ii', '♯i°7', 'V7sus4'], Imaj7: ['IVmaj7', 'vi7', 'ii7', 'iii7'],
+          IVmaj7: ['V7', 'iii7', 'IVsus2'], V7: ['Imaj7', 'vi7', 'V7sus4', '♯iv°7'], vi7: ['ii7', 'V7/ii', 'iii7', 'IVmaj7'],
+          iii7: ['vi7', 'V7/iii'], 'V7/V': ['V7', 'Vsus4', 'ii7'], 'V7/vi': ['vi7', 'viiø7', 'IVmaj7'],
+          'V7/ii': ['ii7', 'IIsus4', '♯i°7'], 'V7/IV': ['IVmaj7', 'iv', 'IVsus2'], 'V7/iii': ['iii', '♯iv°7'],
+          'vii°': ['iii', 'V7', 'Imaj7'], viiø7: ['Imaj7', 'V7/vi', 'iii7'], '♯i°7': ['ii', 'V7/ii'],
+          '♯iv°7': ['V', 'V7/iii'], '♯v°7': ['vi', 'vi7', 'V7/vi'], Isus4: ['Isus2', 'V7', 'IVsus2'],
+          Isus2: ['Imaj7', 'V'], Vsus4: ['V7', 'Isus4', 'V7sus4'], V7sus4: ['IVmaj7'], IIsus4: ['ii', 'ii7', 'V7/V'],
+          IVsus2: ['IV', 'Isus2'], VIsus4: ['vi', 'vi7', 'V7/ii']
+        }
       },
       minor: {
         main: [[0, 0, 'm', 'i'], [1, 2, 'dim', 'ii°'], [2, 3, '', 'III'], [3, 5, 'm', 'iv'], [4, 7, 'm', 'v'], [5, 8, '', 'VI'], [6, 10, '', 'VII']],
@@ -100,12 +121,27 @@
           [3, 5, 'm7', 'iv7', 3, 'глибший мінор'], [4, 7, '', 'V', 0, 'гармонічний мінор'],
           [4, 7, '7', 'V7', 0, 'сильніше тягне в i'], [2, 3, 'maj7', 'IIImaj7', 2, 'світла барва'],
           [5, 8, 'maj7', 'VImaj7', 5, 'мрійливе звучання'], [6, 10, '7', 'VII7', 2, 'веде у III'],
-          [3, 5, '', 'IV', 0, 'дорійський відтінок'], [1, 1, '', '♭II', 0, 'іспанський відтінок']
-        ]
+          [3, 5, '', 'IV', 0, 'дорійський відтінок'], [1, 1, '', '♭II', 0, 'іспанський відтінок'],
+          [0, 0, '7', 'V7/iv', 3, 'веде у iv'], [1, 2, '7', 'V7/v', 4, 'веде у v'],
+          [2, 3, '7', 'V7/VI', 5, 'веде у VI'], [4, 7, 'm7', 'v7', 4, 'м’яка домінанта'],
+          [6, 11, 'dim', 'vii°', 0, 'ввідний акорд у i'],
+          [1, 2, 'm7♭5', 'iiø7', 1, 'веде у V7'], [6, 11, 'dim7', 'vii°7', 0, 'сильно тягне в i'],
+          [3, 6, 'dim7', '♯iv°7', 4, 'прохідний у V'], [0, 0, 'sus2', 'isus2', 0, 'повітряна тоніка'],
+          [4, 7, 'sus4', 'Vsus4', 4, 'затримка перед V'], [4, 7, '7sus4', 'V7sus4', 4, 'м’яка домінанта'],
+          [3, 5, 'sus4', 'ivsus4', 3, 'напруга перед iv'], [6, 10, 'sus4', 'VIIsus4', 6, 'напруга перед VII']
+        ],
+        more: {
+          i7: ['iv7', 'VImaj7', 'v7', 'isus4'], iv7: ['VII7', 'i7', 'iiø7', 'v7'], IIImaj7: ['VImaj7', 'iv7', 'V7/VI'],
+          VImaj7: ['iiø7', 'iv7'], VII7: ['IIImaj7', 'iv7', 'VIIsus4'], V7: ['i7', 'V7sus4', '♯iv°7', 'vii°7'],
+          v7: ['i7', 'VImaj7'], 'V7/iv': ['iv', 'iv7', 'ivsus4'], 'V7/v': ['v', 'v7', 'V7'], 'V7/VI': ['VI', 'VImaj7', 'IV'],
+          'ii°': ['V', 'V7', 'iiø7'], 'vii°': ['i', 'V7', 'vii°7'], iiø7: ['V7', 'i7', 'Vsus4'], 'vii°7': ['i', 'i7'],
+          '♯iv°7': ['V', 'v'], isus4: ['isus2', 'V7', 'ivsus4'], isus2: ['i7', 'v'], Vsus4: ['V', 'V7', 'isus4'],
+          V7sus4: ['iv7', 'Vsus4'], ivsus4: ['iv', 'iv7'], VIIsus4: ['VII', 'VII7', 'III']
+        }
       }
     };
 
-    let mode = 'major', key = 0, muted = false, selected = -1, ctx;
+    let mode = 'major', key = 0, selected = -1, note = '', ctx;
     let nodes = [], links = [], drag = null, moved = 0, W = 360, H = 500, heat = 1;
     const svg = $('graph');
 
@@ -120,8 +156,9 @@
       const tonicPitch = SEMI[tonic] + (name.includes('♯') ? 1 : name.includes('♭') ? -1 : 0);
       const letter = (tonic + degree) % 7;
       const pitch = tonicPitch + semi;
-      const steps = type === 'sus4' ? [0, 3, 4] : [0, 2, 4, 6];
+      const steps = type === 'sus2' ? [0, 1, 4] : type.includes('sus4') ? [0, 3, 4, 6] : [0, 2, 4, 6];
       return {
+        pc: ((pitch % 12) + 12) % 12,
         name: spell(letter, pitch) + type,
         notes: TYPES[type].map((v, i) => spell((letter + steps[i]) % 7, pitch + v)),
         freqs: TYPES[type].map(v => 220 * 2 ** ((((pitch % 12) + 12) % 12 - 9 + v) / 12))
@@ -137,11 +174,19 @@
 
     function build() {
       const m = MODES[mode];
+      // спільні акорди лишаються на місцях, тому граф перебудовується плавно
+      const old = new Map(nodes.map(n => [n.label.textContent, n]));
       svg.replaceChildren();
       selected = -1;
       const all = [...m.main, ...m.extra];
       const pairs = [...m.links, ...m.extra.map((x, i) => [x[4], m.main.length + i, true])];
-      links = pairs.map(([a, b, isVar]) => ({ a, b, isVar, el: el('line', isVar ? { class: 'var' } : {}, svg) }));
+      const index = label => all.findIndex(x => x[3] === label);
+      const seen = new Set(pairs.map(([a, b]) => Math.min(a, b) + ':' + Math.max(a, b)));
+      Object.entries(m.more).forEach(([from, list]) => list.forEach(to => {
+        const a = index(from), b = index(to), id = Math.min(a, b) + ':' + Math.max(a, b);
+        if (a >= 0 && b >= 0 && !seen.has(id)) { seen.add(id); pairs.push([a, b, true, true]); }
+      }));
+      links = pairs.map(([a, b, isVar, more]) => ({ a, b, isVar, more, el: el('line', isVar ? { class: more ? 'var more' : 'var' } : {}, svg) }));
       nodes = all.map((spec, i) => {
         const isVar = i >= m.main.length;
         const g = el('g', isVar ? { class: 'var' } : {}, svg);
@@ -151,8 +196,9 @@
         const label = el('text', { y: r + 15 }, g);
         const angle = isVar ? (i - 7) / m.extra.length * 6.283 : i / 6 * 6.283;
         const dist = i === 0 ? 0 : isVar ? 170 : 90;
-        g.onpointerdown = e => { drag = i; moved = 0; svg.setPointerCapture(e.pointerId); };
-        return { spec, isVar, g, label, x: W / 2 + Math.cos(angle) * dist, y: H / 2 + Math.sin(angle) * dist, vx: 0, vy: 0 };
+        g.onpointerdown = () => drag = i;
+        const prev = old.get(chordData(spec).name);
+        return { spec, isVar, g, label, x: prev ? prev.x : W / 2 + Math.cos(angle) * dist, y: prev ? prev.y : H / 2 + Math.sin(angle) * dist, vx: 0, vy: 0 };
       });
       label();
     }
@@ -162,13 +208,15 @@
       nodes.forEach(n => { n.vx += Math.random() * 4 - 2; n.vy += Math.random() * 4 - 2; });
       heat = 1;
       highlight();
-      [...$('keys').children].forEach((b, i) => {
-        b.textContent = KEYS[mode][i];
+      $('keys').querySelectorAll('button').forEach((b, i) => {
+        b.textContent = i === key ? KEYS[mode][i] + (mode === 'minor' ? 'm' : '') : KEYS.major[i];
         b.classList.toggle('on', i === key);
       });
+      $('pill').style.transform = `translateX(${key * 100}%)`;
     }
 
     function highlight() {
+      if (view_ === 'circle') return drawCircle();
       const near = new Set([selected]);
       links.forEach(l => {
         const hot = l.a === selected || l.b === selected;
@@ -181,7 +229,7 @@
         n.g.classList.toggle('dim', selected >= 0 && !near.has(i));
       });
       if (selected < 0) {
-        $('info').innerHTML = `Тональність <b>${KEYS[mode][key]} ${mode === 'major' ? 'мажор' : 'мінор'}</b>. Торкнися акорду, щоб побачити зв’язки.`;
+        $('info').innerHTML = note + `Тональність <b>${KEYS[mode][key]}${mode === 'minor' ? 'm' : ''}</b>. Торкнися акорду.`;
         return;
       }
       const n = nodes[selected], d = chordData(n.spec);
@@ -189,7 +237,6 @@
     }
 
     function play(freqs) {
-      if (muted) return;
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === 'suspended') ctx.resume();
@@ -215,14 +262,14 @@
           if (j <= i) return;
           const dx = a.x - b.x || .1, dy = a.y - b.y || .1;
           const d2 = Math.max(dx * dx + dy * dy, 100);
-          const f = 1500 * k / d2;
+          const f = 2200 * k / d2;
           a.vx += dx / Math.sqrt(d2) * f; a.vy += dy / Math.sqrt(d2) * f;
           b.vx -= dx / Math.sqrt(d2) * f; b.vy -= dy / Math.sqrt(d2) * f;
         }));
         links.forEach(l => {
           const a = nodes[l.a], b = nodes[l.b];
           const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-          const f = (d - (l.isVar ? 75 : 150) * k) * .006;
+          const f = (d - (l.more ? 140 : l.isVar ? 75 : 150) * k) * (l.more ? .0012 : .006);
           a.vx += dx / d * f; a.vy += dy / d * f;
           b.vx -= dx / d * f; b.vy -= dy / d * f;
         });
@@ -244,49 +291,116 @@
       requestAnimationFrame(tick);
     }
 
+    // Полотно більше за екран: тягни фон, щоб рухатись, щипок або колесо — масштаб
+    const pointers = new Map();
+    let vw = 360, vh = 500, zoom = 1, cx = 180, cy = 250;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    function view() {
+      svg.setAttribute('viewBox', `${cx - vw / zoom / 2} ${cy - vh / zoom / 2} ${vw / zoom} ${vh / zoom}`);
+    }
+    function zoomTo(v) { zoom = clamp(v, .5, 2); view(); }
+
+    // Мажорний чи мінорний тризвук стає новим тональним центром
+    function choose(i) {
+      const n = nodes[i], d = chordData(n.spec), type = n.spec[2];
+      play(d.freqs);
+      note = '';
+      if (i !== 0 && (type === '' || type === 'm')) {
+        mode = type ? 'minor' : 'major';
+        key = d.pc;
+        note = `<b>${d.name}</b> · ${d.notes.join(' – ')}<br>`;
+        build();
+      } else {
+        selected = i;
+        highlight();
+      }
+    }
+
+    svg.onpointerdown = e => {
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers.size === 1) moved = 0;
+      else { drag = null; moved = 99; }
+      svg.setPointerCapture(e.pointerId);
+    };
     svg.onpointermove = e => {
-      if (drag === null) return;
-      const box = svg.getBoundingClientRect(), n = nodes[drag];
-      const x = e.clientX - box.left, y = e.clientY - box.top;
-      moved += Math.abs(x - n.x) + Math.abs(y - n.y);
-      n.x = x; n.y = y;
-      heat = 1;
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const cur = [e.clientX, e.clientY], dx = cur[0] - prev[0], dy = cur[1] - prev[1];
+      if (pointers.size > 1) {
+        const other = [...pointers].find(([id]) => id !== e.pointerId)[1];
+        const before = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+        if (before) zoomTo(zoom * Math.hypot(cur[0] - other[0], cur[1] - other[1]) / before);
+      } else {
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (drag !== null) {
+          nodes[drag].x += dx / zoom;
+          nodes[drag].y += dy / zoom;
+          heat = 1;
+        } else {
+          cx = clamp(cx - dx / zoom, 0, W);
+          cy = clamp(cy - dy / zoom, 0, H);
+          view();
+        }
+      }
+      pointers.set(e.pointerId, cur);
     };
-    svg.onpointerup = () => {
-      if (drag !== null && moved < 8) {
-        selected = drag;
-        play(chordData(nodes[drag].spec).freqs);
-      } else if (drag === null) selected = -1;
+    svg.onpointerup = e => {
+      if (!pointers.delete(e.pointerId) || pointers.size) return;
+      const i = drag;
       drag = null;
-      highlight();
+      if (moved >= 8) return;
+      if (i !== null) choose(i);
+      else { selected = -1; note = ''; highlight(); }
     };
-    svg.onpointercancel = () => drag = null;
+    svg.onpointercancel = e => { pointers.delete(e.pointerId); drag = null; };
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoomTo(zoom * (e.deltaY < 0 ? 1.1 : .9));
+    }, { passive: false });
 
     function resize() {
-      W = svg.clientWidth; H = svg.clientHeight;
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      vw = svg.clientWidth; vh = svg.clientHeight;
+      W = Math.max(vw, 860); H = Math.max(vh, 920);
+      zoom = Math.max(.65, Math.min(vw / W, vh / H));
+      cx = W / 2; cy = H / 2;
+      view();
       heat = 1;
     }
     addEventListener('resize', resize);
 
-    function setKey(i) { key = i; $('slider').value = i; label(); }
     KEYS.major.forEach((_, i) => {
       const b = document.createElement('button');
-      b.onclick = () => setKey(i);
+      b.onclick = () => { key = i; mode = 'major'; note = ''; build(); };
       $('keys').append(b);
     });
-    $('slider').oninput = e => setKey(+e.target.value);
-    $('modeBtn').onclick = e => { mode = mode === 'major' ? 'minor' : 'major'; e.target.textContent = mode === 'major' ? 'Мажор' : 'Мінор'; build(); };
-    $('muteBtn').onclick = e => { muted = !muted; e.target.textContent = muted ? 'Звук: вимк' : 'Звук: увімк'; };
-    $('back').onclick = e => {
-      e.preventDefault();
-      $('loader').hidden = false;
-      setTimeout(() => location.href = 'index.html', 600);
-    };
-    addEventListener('pageshow', () => $('loader').hidden = true);
+
+    // Кварто-квінтове коло (fifths.js)
+    let view_ = 'graph';
+    const updateCircle = Fifths.mount($('circle'), (m, k) => {
+      mode = m; key = k; note = '';
+      play(chordData([0, 0, m === 'minor' ? 'm' : '']).freqs);
+      build();
+    });
+
+    function drawCircle() {
+      const semis = MODES[mode].main.map(s => s[1]);
+      const notes = MODES[mode].main.map(([degree, semi]) => chordData([degree, semi, '']).name);
+      updateCircle({ mode, key, name: KEYS[mode][key], notes: [...notes, notes[0]], semis });
+    }
+
+    function setView(v) {
+      view_ = v === 'circle' ? 'circle' : 'graph';
+      svg.toggleAttribute('hidden', view_ === 'circle');
+      $('circle').toggleAttribute('hidden', view_ !== 'circle');
+      document.body.classList.toggle('is-circle', view_ === 'circle');
+      if (view_ === 'graph') resize();
+      highlight();
+    }
+    addEventListener('gr-view', e => setView(e.detail));
 
     resize();
     build();
+    try { setView(localStorage.getItem('gr-view')); } catch (e) {}
     tick();
   </script>
 </body>

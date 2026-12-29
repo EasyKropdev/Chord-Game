@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <title>Guitar Room — Схеми</title>
   <link rel="manifest" href="manifest.json">
@@ -52,18 +52,17 @@
     #loader span:nth-child(3) { animation-delay: .24s; }
     @keyframes jump { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px); } }
   </style>
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="pages.css?v=3">
+  <script src="nav.js?v=3"></script>
 </head>
-<body>
+<body class="page-schemes">
   <div class="wrap">
-    <header>
-      <a id="back" class="link" href="index.html">← Меню</a>
-      <div class="row">
-        <button id="themeBtn">Тема</button>
-        <button id="muteBtn">Звук: увімк</button>
-      </div>
-    </header>
-
-    <h1>Ноти та акорди</h1>
+    <div class="hero">
+      <p class="eyebrow">Довідник 02</p>
+      <h1>Ноти та акорди</h1>
+      <p>Наочні схеми для кращого розуміння</p>
+    </div>
 
     <section>
       <h2>Сім основних нот</h2>
@@ -85,8 +84,6 @@
       <p id="explain"></p>
     </section>
   </div>
-
-  <div id="loader" hidden><span>1</span><span>3</span><span>5</span></div>
 
   <script>
     const $ = id => document.getElementById(id);
@@ -125,10 +122,9 @@
       return { letter, sign, en: letter + sign, ua: UA[letter] + sign, freq: 440 * 2 ** ((midi - 69) / 12) };
     }
 
-    let current = 'A', fromRoot = true, muted = false, ctx;
+    let current = 'A', fromRoot = true, ctx;
 
     function play(freq, delay = 0, dur = .9) {
-      if (muted) return;
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === 'suspended') ctx.resume();
@@ -239,22 +235,6 @@
     $('chordSelect').onchange = e => { current = e.target.value; render(); };
     $('orderBtn').onclick = () => { fromRoot = !fromRoot; render(); };
     $('strum').onclick = () => render().forEach((n, i) => play(n.freq, i * .09, 1.3));
-    $('muteBtn').onclick = e => { muted = !muted; e.target.textContent = muted ? 'Звук: вимк' : 'Звук: увімк'; };
-
-    const setTheme = t => {
-      document.documentElement.dataset.theme = t;
-      try { localStorage.setItem('chord_pebbles_theme', t); } catch (e) {}
-    };
-    try { setTheme(localStorage.getItem('chord_pebbles_theme') || 'dark'); } catch (e) {}
-    $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-
-    $('back').onclick = e => {
-      e.preventDefault();
-      $('loader').hidden = false;
-      setTimeout(() => location.href = 'index.html', 600);
-    };
-    addEventListener('pageshow', () => $('loader').hidden = true);
-
     render();
   </script>
 </body>
