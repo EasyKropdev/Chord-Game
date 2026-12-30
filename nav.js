@@ -143,18 +143,18 @@
       if (e.key === 'Escape' && open) { setOpen(); open[0].focus(); }
     });
 
-    // Мобільні: бар ховається при прокрутці вгору і повертається при прокрутці вниз
+    // Мобільні: бар ховається, коли гортають пальцем вгору (сторінка їде вниз), і повертається при зворотному русі
     const mobile = matchMedia('(max-width: 700px), (pointer: coarse)');
     let lastY = scrollY;
     addEventListener('scroll', () => {
       const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight));
       if (Math.abs(y - lastY) < 8) return;
       // коли сторінка майже не скролиться, бар завжди видно
-      const up = y < lastY && root.scrollHeight - innerHeight > 40;
+      const hide = y > lastY && root.scrollHeight - innerHeight > 40;
       lastY = y;
       if (!mobile.matches) return;
-      nav.classList.toggle('is-hidden', up);
-      if (up) setOpen();
+      nav.classList.toggle('is-hidden', hide);
+      if (hide) setOpen();
     }, { passive: true });
 
     addEventListener('pageshow', () => {

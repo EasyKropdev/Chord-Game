@@ -54,11 +54,11 @@
     #loader span:nth-child(3) { animation-delay: .24s; }
     @keyframes jump { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px); } }
   </style>
-  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="theme.css?v=4">
   <link rel="stylesheet" href="pages.css?v=4">
-  <link rel="stylesheet" href="fifths.css?v=2">
-  <script src="nav.js?v=3"></script>
-  <script src="fifths.js?v=2"></script>
+  <link rel="stylesheet" href="fifths.css?v=5">
+  <script src="nav.js?v=4"></script>
+  <script src="fifths.js?v=5"></script>
 </head>
 <body class="page-explore">
   <div class="bar">
@@ -385,7 +385,9 @@
     function drawCircle() {
       const semis = MODES[mode].main.map(s => s[1]);
       const notes = MODES[mode].main.map(([degree, semi]) => chordData([degree, semi, '']).name);
-      updateCircle({ mode, key, name: KEYS[mode][key], notes: [...notes, notes[0]], semis });
+      const specs = [...MODES[mode].main, ...MODES[mode].extra];
+      const chord = label => chordData(specs.find(s => s[3] === label)).name;
+      updateCircle({ mode, key, name: KEYS[mode][key], notes: [...notes, notes[0]], semis, chord });
     }
 
     function setView(v) {

@@ -150,7 +150,15 @@
 
 @media (max-width: 700px), (pointer: coarse) {
   .popover { left: auto; right: calc(12px + env(safe-area-inset-right)); transform: none; }
-  .nav.is-hidden:not(:has(:focus-visible)) { transform: translate(-50%, calc(100% + 40px)); }
+  .nav.is-hidden:not(:has(:focus-visible)) { transform: translate(-50%, calc(100% + 40px + env(safe-area-inset-bottom))); }
+
+  /* більший бар ближче до низу */
+  :root { --nav-h: 60px; }
+  .nav { bottom: calc(6px + env(safe-area-inset-bottom)); padding: 6px; }
+  .nav-pill { top: 6px; left: 6px; }
+  .nav-pill, .nav a, .nav button { width: 70px; height: 48px; }
+  .nav svg { width: 24px; height: 24px; }
+  .popover { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

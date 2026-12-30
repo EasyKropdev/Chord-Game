@@ -6,6 +6,22 @@ const Fifths = (() => {
   // мітки на позиціях −1, 0, +1, +2 відносно мажорної (паралельної) тоніки
   const DEGREES = { major: ['IV · ii', 'I · vi', 'V · iii', 'vii°'], minor: ['VI · iv', 'III · i', 'VII · v', 'ii°'] };
 
+  // [назва, ступені] — імена акордів дає сторінка через chord(позначення)
+  const PROGRESSIONS = {
+    major: [
+      ['Поп', 'I V vi IV'], ['Поп із мінору', 'vi IV I V'], ['50-ті', 'I vi IV V'], ['Рок-н-рол', 'I IV V'],
+      ['Джаз', 'ii7 V7 Imaj7'], ['Тернераунд', 'Imaj7 vi7 ii7 V7'], ['Канон', 'I V vi iii IV I IV V'],
+      ['Королівська', 'IVmaj7 V7 iii7 vi7'], ['Висхідна', 'I ii iii IV'], ['Мінорна субдомінанта', 'I IV iv I'],
+      ['Рок ♭VII', 'I ♭VII IV I'], ['Епічна', 'I ♭VI ♭VII I'], ['Через V7/vi', 'I V7/vi vi IV'],
+      ['Через V7/V', 'I V7/V V7 I'], ['Прохідний зменшений', 'I ♯i°7 ii7 V7']
+    ],
+    minor: [
+      ['Натуральна', 'i iv v i'], ['Гармонічна', 'i iv V7 i'], ['Епічна', 'i VI III VII'], ['Рок', 'i VII VI VII'],
+      ['Андалузька', 'i VII VI V'], ['Балада', 'i VI VII i'], ['Джаз', 'iiø7 V7 i7'], ['По колу', 'i iv VII III VI ii° V i'],
+      ['Дорійська', 'i IV i IV'], ['Фригійська', 'i ♭II i']
+    ]
+  };
+
   const el = (tag, attrs, parent) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -16,8 +32,16 @@ const Fifths = (() => {
     const a = (deg - 90) * Math.PI / 180;
     return [+(Math.cos(a) * r).toFixed(2), +(Math.sin(a) * r).toFixed(2)];
   };
-  const sector = (deg, inner, outer) =>
-    `M${point(deg - 15, outer)}A${outer} ${outer} 0 0 1 ${point(deg + 15, outer)}L${point(deg + 15, inner)}A${inner} ${inner} 0 0 0 ${point(deg - 15, inner)}Z`;
+  // слот із проміжком і округлими кутами: обводка кожного видна повністю
+  const sector = (deg, inner, outer, gap = 4, c = 7) => {
+    const i = inner + gap / 2, o = outer - gap / 2;
+    const ang = (len, r) => len / r * 180 / Math.PI;
+    const o0 = deg - 15 + ang(gap / 2, o), o1 = deg + 15 - ang(gap / 2, o);
+    const i0 = deg - 15 + ang(gap / 2, i), i1 = deg + 15 - ang(gap / 2, i);
+    return `M${point(o0 + ang(c, o), o)}A${o} ${o} 0 0 1 ${point(o1 - ang(c, o), o)}Q${point(o1, o)} ${point(o1, o - c)}` +
+      `L${point(i1, i + c)}Q${point(i1, i)} ${point(i1 - ang(c, i), i)}A${i} ${i} 0 0 0 ${point(i0 + ang(c, i), i)}` +
+      `Q${point(i0, i)} ${point(i0, i + c)}L${point(o0, o - c)}Q${point(o0, o)} ${point(o0 + ang(c, o), o)}Z`;
+  };
   const text = (deg, r, cls, content, parent) => {
     const [x, y] = point(deg, r);
     const t = el('text', { x, y, class: cls }, parent);
@@ -34,7 +58,7 @@ const Fifths = (() => {
   // onPick(mode, pitchClass)
   function mount(root, onPick) {
     root.innerHTML = `
-      <svg viewBox="-206 -206 412 412" role="group" aria-label="Кварто-квінтове коло"></svg>
+      <svg viewBox="-204 -204 408 408" role="group" aria-label="Кварто-квінтове коло"></svg>
       <div class="scale-card">
         <div class="scale-head">
           <h2 aria-live="polite"></h2>
@@ -44,29 +68,35 @@ const Fifths = (() => {
           </div>
         </div>
         <ol class="scale" aria-label="Інтервали гами: 2 — тон, 1 — півтон"></ol>
+      </div>
+      <div class="prog-card">
+        <h2>Послідовності акордів</h2>
+        <ul class="progs"></ul>
       </div>`;
     const svg = root.querySelector('svg');
-    el('circle', { r: 171, class: 'track' }, svg);
+    el('circle', { r: 175, class: 'track' }, svg);
     const wheel = el('g', {}, svg);
     let state;
 
     const items = MAJOR.flatMap((_, i) => {
       const deg = i * 30;
-      el('path', { d: sector(deg, 48, 88), class: 'acc' }, wheel);
-      text(deg, 62, 'acc-label', SIGNS[i], wheel);
+      el('path', { d: sector(deg, 46, 76), class: 'acc' }, wheel);
+      text(deg, 61, 'acc-label', SIGNS[i], wheel);
+      // окреме кільце слотів під римські цифри
+      el('path', { d: sector(deg, 76, 100), class: 'acc' }, wheel);
       return ['major', 'minor'].map(mode => {
         const major = mode === 'major';
         const pc = (i * 7 + (major ? 0 : 9)) % 12;
         const g = el('g', { role: 'button', tabindex: 0 }, wheel);
-        el('path', { d: sector(deg, major ? 130 : 88, major ? 170 : 130) }, g);
-        const label = text(deg, major ? 150 : 109, '', '', g);
+        el('path', { d: sector(deg, major ? 136 : 100, major ? 174 : 136) }, g);
+        const label = text(deg, major ? 155 : 118, '', '', g);
         press(g, () => onPick(mode, pc));
         return { i, mode, g, label, name: (major ? MAJOR : MINOR)[i] };
       });
     });
 
     // зовнішні — ступені обраного ладу, внутрішні — паралельного
-    const degrees = [190, 78].map(r => ({ r, nodes: [0, 1, 2, 3].map(() => text(0, r, r > 100 ? 'degree' : 'degree inner', '', svg)) }));
+    const degrees = [190, 88].map(r => ({ r, nodes: [0, 1, 2, 3].map(() => text(0, r, r > 100 ? 'degree' : 'degree inner', '', svg)) }));
 
     const hub = el('g', { class: 'hub', role: 'button', tabindex: 0 }, svg);
     el('circle', { r: 44 }, hub);
@@ -84,10 +114,10 @@ const Fifths = (() => {
       if (b.dataset.mode !== state.mode) toggle();
     });
 
-    // next: { mode, key, name, notes: 8 нот, semis: 7 півтонів від тоніки }
+    // next: { mode, key, name, notes: 8 нот, semis: 7 півтонів від тоніки, chord(позначення) }
     return function update(next) {
       state = next;
-      const { mode, key, name, notes, semis } = next;
+      const { mode, key, name, notes, semis, chord } = next;
       const major = mode === 'major';
       const active = ((major ? key : (key + 3) % 12) * 7) % 12;
       items.forEach(n => {
@@ -102,9 +132,12 @@ const Fifths = (() => {
         n.label.textContent = n.name + (dim ? '°' : '');
       });
       degrees.forEach(({ r, nodes }, ring) => nodes.forEach((d, i) => {
-        const [x, y] = point((active + i - 1) * 30, r);
+        const a = (active + i + 11) % 12 * 30;
+        const [x, y] = point(a, r);
         d.setAttribute('x', x);
         d.setAttribute('y', y);
+        // лежить уздовж дуги слота; знизу перевертаємо, щоб читалося
+        d.setAttribute('transform', `rotate(${a > 90 && a < 270 ? a + 180 : a} ${x} ${y})`);
         d.textContent = DEGREES[ring ? (major ? 'minor' : 'major') : mode][i];
       }));
 
@@ -113,6 +146,10 @@ const Fifths = (() => {
       hub.setAttribute('aria-label', `Перемкнути на ${name} ${major ? 'мінор' : 'мажор'}`);
       root.querySelector('h2').textContent = `${name} ${major ? 'Major' : 'Minor'}`;
       root.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+
+      root.querySelector('.progs').innerHTML = PROGRESSIONS[mode].map(([title, steps]) =>
+        `<li><h3>${title}</h3><ol>${steps.split(' ').map(s => `<li><b>${chord(s)}</b><small>${s}</small></li>`).join('')}</ol></li>`
+      ).join('');
 
       const full = [...semis, 12];
       // --at: позиція в півтонах, --step: відстань до наступної ноти
