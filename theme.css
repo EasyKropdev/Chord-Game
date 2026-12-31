@@ -6,6 +6,7 @@
   --radius-pill: 999px;
   --accent-route: #3b82f6;
   --nav-h: 46px;
+  --nav-bottom: max(4px, env(safe-area-inset-bottom, 0px));
   --font-display: Georgia, "Noto Serif", "Times New Roman", serif;
 }
 
@@ -46,7 +47,7 @@
   position: fixed;
   z-index: 10;
   left: 50%;
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  bottom: var(--nav-bottom);
   transform: translateX(-50%);
   height: var(--nav-h);
   display: flex;
@@ -99,7 +100,7 @@
   position: fixed;
   z-index: 11;
   left: 50%;
-  bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-bottom) + var(--nav-h) + 10px);
   transform: translateX(-50%);
   width: min(236px, calc(100vw - 24px));
   display: flex;
@@ -154,11 +155,10 @@
 
   /* більший бар ближче до низу */
   :root { --nav-h: 60px; }
-  .nav { bottom: calc(6px + env(safe-area-inset-bottom)); padding: 6px; }
+  .nav { padding: 6px; }
   .nav-pill { top: 6px; left: 6px; }
   .nav-pill, .nav a, .nav button { width: 70px; height: 48px; }
   .nav svg { width: 24px; height: 24px; }
-  .popover { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

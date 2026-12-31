@@ -42,7 +42,8 @@
         <button type="button" class="option" data-view="circle">Circle of 5</button>
         <button type="button" class="option" data-view="tonnetz">Tonnetz</button>` : page === 'chords' ? `
         <button type="button" class="option" data-view="schemes">Ноти та акорди</button>
-        <button type="button" class="option" data-view="scales">Гами</button>` : `
+        <button type="button" class="option" data-view="scales">Гами</button>
+        <button type="button" class="option" data-view="rhythm">Тривалості та паузи</button>` : `
         <p>Опції з'являться згодом</p>`}
       </div>`;
 
@@ -150,16 +151,20 @@
     // Мобільні: бар ховається, коли гортають пальцем вгору (сторінка їде вниз), і повертається при зворотному русі
     const mobile = matchMedia('(max-width: 700px), (pointer: coarse)');
     let lastY = scrollY;
-    addEventListener('scroll', () => {
-      const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight));
+    // capture: на «Вивчай» гортається .wrap, а не вікно
+    document.addEventListener('scroll', e => {
+      const el = e.target === document ? root : e.target;
+      if (el !== root && !el.matches('.wrap')) return;
+      const max = el.scrollHeight - el.clientHeight;
+      const y = Math.max(0, Math.min(el.scrollTop, max));
       if (Math.abs(y - lastY) < 8) return;
       // коли сторінка майже не скролиться, бар завжди видно
-      const hide = y > lastY && root.scrollHeight - innerHeight > 40;
+      const hide = y > lastY && max > 40;
       lastY = y;
       if (!mobile.matches) return;
       nav.classList.toggle('is-hidden', hide);
       if (hide) setOpen();
-    }, { passive: true });
+    }, { capture: true, passive: true });
 
     addEventListener('pageshow', () => {
       setOpen();

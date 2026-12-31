@@ -1,0 +1,12 @@
+/* Вид «Тривалості та паузи» на chords.html. Токени — з theme.css */
+.rhythm section { align-items: stretch; gap: 10px; padding: 16px 12px; }
+.rhythm h2 { margin: 0; }
+.rhythm ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rhythm li { display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; border-radius: var(--radius-control); background: var(--bg-tint); }
+.rhythm li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rhythm li span { font-size: .84rem; line-height: 1.4; color: var(--text-secondary); }
+.rhythm svg { flex: none; width: 72px; height: 72px; fill: var(--text-primary); }
+.rhythm svg .line { fill: none; stroke: var(--text-muted); stroke-width: 1; opacity: .5; }
+.rhythm svg .stroke { fill: none; stroke: var(--text-primary); stroke-width: 1.8; stroke-linecap: round; }
+.rhythm svg .flag { stroke-width: 2.4; }
+.rhythm svg .open { fill: none; stroke: var(--text-primary); stroke-width: 2.4; }
