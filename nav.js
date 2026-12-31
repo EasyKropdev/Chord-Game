@@ -101,6 +101,15 @@
       select(button || base);
     }
 
+    // Мобільні: бар ховається, коли гортають пальцем вгору (сторінка їде вниз), і повертається при зворотному русі
+    const mobile = matchMedia('(max-width: 700px), (pointer: coarse)');
+    const scroller = () => document.scrollingElement || root;
+    let lastY = window.scrollY || 0;
+    function showNav() {
+      nav.classList.remove('is-hidden');
+      lastY = window.scrollY || 0;
+    }
+
     if (options) {
       const mark = view => options.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
       const key = page === 'chords' ? 'gr-chords-view' : 'gr-view';
@@ -114,6 +123,7 @@
         mark(next);
         dispatchEvent(new CustomEvent('gr-view', { detail: next }));
         setOpen();
+        showNav();
       });
     }
 
@@ -148,27 +158,32 @@
       if (e.key === 'Escape' && open) { setOpen(); open[0].focus(); }
     });
 
-    // Мобільні: бар ховається, коли гортають пальцем вгору (сторінка їде вниз), і повертається при зворотному русі
-    const mobile = matchMedia('(max-width: 700px), (pointer: coarse)');
-    let lastY = scrollY;
-    // capture: на «Вивчай» гортається .wrap, а не вікно
+    // capture: підтримує і основний скрол документа (iOS Safari), і внутрішній скрол .wrap
     document.addEventListener('scroll', e => {
-      const el = e.target === document ? root : e.target;
-      if (el !== root && !el.matches('.wrap')) return;
-      const max = el.scrollHeight - el.clientHeight;
-      const y = Math.max(0, Math.min(el.scrollTop, max));
-      if (Math.abs(y - lastY) < 8) return;
-      // коли сторінка майже не скролиться, бар завжди видно
-      const hide = y > lastY && max > 40;
-      lastY = y;
+      const docScroller = scroller();
+      const isDoc = e.target === document || e.target === docScroller || e.target === root || e.target === document.body;
+      const el = isDoc ? docScroller : e.target;
+      if (!isDoc && !(el.matches && el.matches('.wrap'))) return;
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      const rawY = isDoc ? (window.scrollY ?? el.scrollTop) : el.scrollTop;
+      const y = Math.max(0, Math.min(rawY, max));
       if (!mobile.matches) return;
+      // коли сторінка майже не скролиться або користувач біля верху — бар завжди видно
+      if (max <= 40 || y <= 8) {
+        nav.classList.remove('is-hidden');
+        lastY = y;
+        return;
+      }
+      if (Math.abs(y - lastY) < 8) return;
+      const hide = y > lastY;
+      lastY = y;
       nav.classList.toggle('is-hidden', hide);
       if (hide) setOpen();
     }, { capture: true, passive: true });
 
     addEventListener('pageshow', () => {
       setOpen();
-      nav.classList.remove('is-hidden');
+      showNav();
       applyTheme(savedTheme());
     });
   });

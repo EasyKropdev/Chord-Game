@@ -6,7 +6,7 @@
   --radius-pill: 999px;
   --accent-route: #3b82f6;
   --nav-h: 46px;
-  --nav-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  --nav-bottom: max(8px, env(safe-area-inset-bottom, 0px));
   --font-display: Georgia, "Noto Serif", "Times New Roman", serif;
 }
 
@@ -40,10 +40,19 @@
   --shadow-float: 0 6px 18px rgba(20, 21, 24, .08);
 }
 
-[data-theme="light"] body { background: linear-gradient(180deg, #e7e0fb 0%, #f5f6fa 100%); }
+html {
+  min-height: 100%;
+  background: var(--bg-page);
+}
+
+[data-theme="light"] body {
+  background: linear-gradient(180deg, #e7e0fb 0%, #f5f6fa 100%);
+  background-repeat: no-repeat;
+}
 
 /* ===== Нижній бар ===== */
 .nav {
+  box-sizing: border-box;
   position: fixed;
   z-index: 10;
   left: 50%;
@@ -59,6 +68,7 @@
   transition: transform .25s ease;
 }
 .nav-pill {
+  box-sizing: border-box;
   position: absolute;
   top: 5px;
   left: 5px;
@@ -69,6 +79,7 @@
 }
 .nav.is-ready .nav-pill { transition: transform .38s cubic-bezier(.34, 1.4, .5, 1); }
 .nav a, .nav button {
+  box-sizing: border-box;
   position: relative;
   width: 60px;
   height: 36px;
@@ -97,6 +108,7 @@
 
 /* ===== Меню налаштувань ===== */
 .popover {
+  box-sizing: border-box;
   position: fixed;
   z-index: 11;
   left: 50%;
@@ -124,6 +136,7 @@
 .popover p { margin: 0; font: .8rem system-ui, sans-serif; color: var(--text-secondary); }
 .popover b { display: block; margin-top: 2px; font-size: .95rem; color: var(--text-primary); }
 .theme-toggle {
+  box-sizing: border-box;
   flex: none;
   width: 52px;
   height: 52px;
@@ -150,8 +163,8 @@
 [data-theme="dark"] .bite { transform: translate(-9px, 9px); }
 
 @media (max-width: 700px), (pointer: coarse) {
-  .popover { left: auto; right: calc(12px + env(safe-area-inset-right)); transform: none; }
-  .nav.is-hidden:not(:has(:focus-visible)) { transform: translate(-50%, calc(100% + 40px + env(safe-area-inset-bottom))); }
+  .popover { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); transform: none; }
+  .nav.is-hidden:not(:has(:focus-visible)) { transform: translate(-50%, calc(100% + var(--nav-bottom) + 24px)); }
 
   /* більший бар ближче до низу */
   :root { --nav-h: 60px; }

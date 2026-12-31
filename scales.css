@@ -63,9 +63,28 @@
   .scales .arrow:disabled { opacity: .35; cursor: default; }
 }
 
-/* Мобільні: гортається .wrap, а не сторінка, тому бар стоїть на тій самій висоті, що й в інших вкладках */
+/* Мобільні: гортається вся сторінка, щоб на iOS Safari не обрізався контент і не з'являлась смуга під баром */
 @media (max-width: 700px), (pointer: coarse) {
-  body.page-schemes { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding: 0; }
-  body.page-schemes .wrap { height: 100%; max-width: none; overflow-y: auto; overscroll-behavior: contain; padding: max(18px, env(safe-area-inset-top)) 14px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom)); }
-  body.page-schemes .wrap > * { flex-shrink: 0; width: 100%; max-width: 760px; margin-inline: auto; }
+  body.page-schemes {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overflow-y: visible;
+    padding: max(18px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(var(--nav-h) + var(--nav-bottom) + 32px) max(14px, env(safe-area-inset-left, 0px));
+  }
+  body.page-schemes .wrap {
+    box-sizing: border-box;
+    height: auto;
+    max-width: none;
+    overflow: visible;
+    padding: 0;
+  }
+  body.page-schemes .wrap > * {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
 }
