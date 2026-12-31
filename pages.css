@@ -53,6 +53,15 @@ button:active, .link:active { transform: scale(.98); }
 section h2 { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: -.01em; text-transform: none; color: var(--text-primary); }
 .label { letter-spacing: 0; text-transform: none; font-weight: 650; }
 
+/* ПК: кольорова плашка зліва вгорі (Грай і Схеми) */
+@media (min-width: 900px) and (pointer: fine) {
+  .page-schemes .wrap { max-width: none; }
+  .page-schemes .wrap > .view { width: 100%; max-width: 760px; margin-inline: auto; }
+  #menuScreen { flex: 1; align-self: stretch; max-width: none; margin: 0; padding-top: 0; }
+  #menuScreen > .hero, .page-schemes .wrap > .hero { align-self: flex-start; width: 320px; margin: 0; }
+  #menuScreen > .stack { margin-block: auto; }
+}
+
 /* Гра */
 .box, section, .bar {
   border: 0;

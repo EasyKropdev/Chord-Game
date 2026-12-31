@@ -1,0 +1,31 @@
+.tonnetz { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.tonnetz[hidden] { display: none; }
+body.is-tonnetz > .bar { display: none; }
+
+.tz-bar { flex: none; width: 100%; max-width: 760px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; padding: 5px; border-radius: var(--radius-pill); background: var(--bg-surface); box-shadow: var(--shadow-card); scrollbar-width: none; }
+.tz-bar button { flex: 1 0 auto; min-width: 48px; height: 36px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--bg-tint); box-shadow: none; color: var(--text-secondary); }
+.tz-bar button[aria-pressed="true"] { background: var(--accent-ink); color: var(--on-accent); }
+.tz-bar button:active { transform: scale(.98); }
+
+.tz-grid { flex: 1; width: 100%; min-height: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  /* краї поля плавно розчиняються */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.tz-hl { pointer-events: none; animation: tz-in .45s ease both; transition: opacity .45s ease; }
+.tz-hl.out { opacity: 0; animation: none; }
+@keyframes tz-in { from { opacity: 0; } }
+.tz-node circle { transition: fill .45s ease, stroke .45s ease, stroke-width .45s ease, stroke-opacity .45s ease; }
+.tz-node text { transition: fill .45s ease; }
+.tz-bar button { transition: background .3s ease, color .3s ease, transform .12s; }
+@media (prefers-reduced-motion: reduce) { .tz-hl, .tz-node circle, .tz-node text, .tz-bar button { animation: none; transition: none; } }
+.tz-edge { stroke: var(--text-muted); stroke-width: 1; opacity: .3; }
+.tz-edge.on { stroke: var(--text-primary); stroke-width: 4; stroke-linecap: round; opacity: 1; }
+.tz-face { fill: var(--text-primary); opacity: .1; }
+.tz-node { cursor: pointer; }
+.tz-node circle { fill: var(--bg-surface); stroke: var(--border-subtle); }
+.tz-node text { fill: var(--text-secondary); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.tz-node.same circle { stroke: var(--text-primary); stroke-dasharray: 3 3; }
+.tz-node.on circle { fill: var(--accent-ink); stroke: var(--accent-ink); }
+.tz-node.on text { fill: var(--on-accent); }
+.tz-node.root circle { stroke-width: 8; stroke-opacity: .25; }

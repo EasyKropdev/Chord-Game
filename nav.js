@@ -39,7 +39,10 @@
     const optionsMenu = !hasOptions ? '' : `
       <div class="popover popover--options" id="options" role="group" aria-label="Опції" hidden>${page === 'explore' ? `
         <button type="button" class="option" data-view="graph">Граф</button>
-        <button type="button" class="option" data-view="circle">Circle of 5</button>` : `
+        <button type="button" class="option" data-view="circle">Circle of 5</button>
+        <button type="button" class="option" data-view="tonnetz">Tonnetz</button>` : page === 'chords' ? `
+        <button type="button" class="option" data-view="schemes">Ноти та акорди</button>
+        <button type="button" class="option" data-view="scales">Гами</button>` : `
         <p>Опції з'являться згодом</p>`}
       </div>`;
 
@@ -99,13 +102,14 @@
 
     if (options) {
       const mark = view => options.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
-      let view = 'graph';
-      try { view = localStorage.getItem('gr-view') || view; } catch (e) {}
+      const key = page === 'chords' ? 'gr-chords-view' : 'gr-view';
+      let view = page === 'chords' ? 'schemes' : 'graph';
+      try { view = localStorage.getItem(key) || view; } catch (e) {}
       mark(view);
       options.addEventListener('click', e => {
         const next = e.target.dataset.view;
         if (!next) return;
-        try { localStorage.setItem('gr-view', next); } catch (err) {}
+        try { localStorage.setItem(key, next); } catch (err) {}
         mark(next);
         dispatchEvent(new CustomEvent('gr-view', { detail: next }));
         setOpen();

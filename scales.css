@@ -1,0 +1,71 @@
+/* Вид «Гами» на chords.html. Токени — з theme.css */
+.view { display: flex; flex-direction: column; gap: 16px; }
+.view[hidden] { display: none; }
+#schemesView { gap: 32px; }
+
+.scales section { align-items: stretch; gap: 12px; padding: 16px 12px; }
+.scales h2 { margin: 0; }
+.scales button { min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--bg-tint); box-shadow: none; color: var(--text-primary); }
+.scales button[aria-pressed="true"] { background: var(--accent-ink); color: var(--on-accent); }
+.scales button:active { transform: scale(.98); }
+.scales .types-row { display: flex; align-items: center; gap: 6px; }
+.scales .arrow { display: none; }
+.scales .types { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.scales .types button { flex: none; border-radius: var(--radius-pill); }
+.scales .tonics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.scales .tonics button { padding: 0; }
+.scales .actions { display: flex; gap: 8px; }
+.scales .actions button { border-radius: var(--radius-pill); min-height: 46px; }
+.scales .actions .go { flex: 1; background: var(--accent-ink); color: var(--on-accent); }
+.scales svg { display: block; width: 100%; height: auto; }
+.scales svg text { font-family: system-ui, sans-serif; text-anchor: middle; }
+
+/* Нотний стан */
+.staff .line { stroke: var(--text-muted); stroke-width: 1; opacity: .5; }
+.staff .clef { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linecap: round; }
+.staff .n { cursor: pointer; fill: var(--text-primary); }
+.staff .n path { stroke: var(--text-primary); stroke-width: 1.4; }
+.staff .n text { font-size: 11px; font-weight: 600; fill: var(--text-secondary); }
+.staff .n .acc { font-size: 15px; fill: var(--text-primary); }
+.staff .n.on, .staff .n.on .acc, .staff .n.on text { fill: var(--accent-route); }
+.staff .n.on path { stroke: var(--accent-route); }
+
+/* Гриф */
+.neck .string { stroke: var(--text-muted); }
+.neck .string.ring { stroke: var(--accent-route); animation: ring .3s linear; }
+.neck .fret { stroke: var(--border-subtle); stroke-width: 2; }
+.neck .nut { stroke: var(--text-primary); stroke-width: 5; }
+.neck .label { font-size: 11px; fill: var(--text-muted); }
+.neck .dot { cursor: pointer; }
+.neck .dot circle { fill: var(--bg-surface); stroke: var(--text-muted); stroke-width: 1.5; }
+.neck .dot text { font-size: 12px; font-weight: 700; fill: var(--text-primary); }
+.neck .dot.tonic circle { fill: var(--accent-ink); stroke: var(--accent-ink); }
+.neck .dot.tonic text { fill: var(--on-accent); }
+.neck .dot.on circle { fill: var(--accent-route); stroke: var(--accent-route); }
+.neck .dot.on text { fill: #fff; }
+.neck .trail { fill: none; stroke: var(--accent-route); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .35; pointer-events: none; }
+.neck .cursor { pointer-events: none; transition: transform .28s cubic-bezier(.34, 1.3, .5, 1); }
+.neck .cursor circle { fill: none; stroke: var(--accent-route); stroke-width: 2.5; transform-origin: 0 0; animation: pulse 1s ease-out infinite; }
+.scales .hint { min-height: 20px; margin: 0; text-align: center; font-size: .86rem; color: var(--text-secondary); }
+@keyframes pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes ring { 25% { translate: 0 2px; } 50% { translate: 0 -2px; } 75% { translate: 0 1px; } }
+@media (prefers-reduced-motion: reduce) {
+  .neck .cursor { transition: none; }
+  .neck .cursor circle, .neck .string.ring { animation: none; }
+}
+
+/* ПК: тональності й ноти зліва, гриф справа */
+@media (min-width: 900px) and (pointer: fine) {
+  .view.scales:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; align-items: start; max-width: none; }
+  .scales > section:nth-of-type(3) { grid-column: 2; grid-row: 1 / span 2; }
+  .scales svg { max-width: 360px; margin-inline: auto; }
+  .scales .arrow { display: block; flex: none; width: 40px; padding: 0; border-radius: var(--radius-pill); font-size: 1.3rem; line-height: 1; }
+  .scales .arrow:disabled { opacity: .35; cursor: default; }
+}
+
+/* Мобільні: гортається .wrap, а не сторінка, тому бар стоїть на тій самій висоті, що й в інших вкладках */
+@media (max-width: 700px), (pointer: coarse) {
+  body.page-schemes { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding: 0; }
+  body.page-schemes .wrap { height: 100%; max-width: none; overflow-y: auto; overscroll-behavior: contain; padding: max(18px, env(safe-area-inset-top)) 14px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom)); }
+  body.page-schemes .wrap > * { flex-shrink: 0; width: 100%; max-width: 760px; margin-inline: auto; }
+}

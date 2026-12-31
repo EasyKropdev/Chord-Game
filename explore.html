@@ -56,8 +56,10 @@
   </style>
   <link rel="stylesheet" href="theme.css?v=4">
   <link rel="stylesheet" href="pages.css?v=4">
-  <link rel="stylesheet" href="fifths.css?v=5">
-  <script src="nav.js?v=4"></script>
+  <link rel="stylesheet" href="fifths.css?v=6">
+  <link rel="stylesheet" href="tonnetz.css?v=2">
+  <script src="nav.js?v=5"></script>
+  <script src="tonnetz.js?v=2"></script>
   <script src="fifths.js?v=5"></script>
 </head>
 <body class="page-explore">
@@ -67,6 +69,7 @@
 
   <svg id="graph"></svg>
   <div id="circle" class="fifths" hidden></div>
+  <div id="tonnetz" class="tonnetz" hidden></div>
   <footer id="info"></footer>
 
   <script>
@@ -217,6 +220,7 @@
 
     function highlight() {
       if (view_ === 'circle') return drawCircle();
+      if (view_ === 'tonnetz') return drawTonnetz();
       const near = new Set([selected]);
       links.forEach(l => {
         const hot = l.a === selected || l.b === selected;
@@ -242,14 +246,18 @@
         if (ctx.state === 'suspended') ctx.resume();
         freqs.forEach((f, i) => {
           const t = ctx.currentTime + i * .07;
-          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
           osc.type = 'triangle';
           osc.frequency.value = f;
-          gain.gain.setValueAtTime(.12, t);
-          gain.gain.exponentialRampToValueAtTime(.001, t + 1.2);
-          osc.connect(gain).connect(ctx.destination);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2000, t);
+          filter.frequency.exponentialRampToValueAtTime(700, t + 1.8);
+          gain.gain.setValueAtTime(.0001, t);
+          gain.gain.linearRampToValueAtTime(.1, t + .03);
+          gain.gain.exponentialRampToValueAtTime(.0001, t + 1.8);
+          osc.connect(filter).connect(gain).connect(ctx.destination);
           osc.start(t);
-          osc.stop(t + 1.25);
+          osc.stop(t + 1.85);
         });
       } catch (e) {}
     }
@@ -390,9 +398,13 @@
       updateCircle({ mode, key, name: KEYS[mode][key], notes: [...notes, notes[0]], semis, chord });
     }
 
+    const drawTonnetz = Tonnetz.mount($('tonnetz'), $('info'), play);
+
     function setView(v) {
-      view_ = v === 'circle' ? 'circle' : 'graph';
-      svg.toggleAttribute('hidden', view_ === 'circle');
+      view_ = v === 'circle' || v === 'tonnetz' ? v : 'graph';
+      svg.toggleAttribute('hidden', view_ !== 'graph');
+      $('tonnetz').toggleAttribute('hidden', view_ !== 'tonnetz');
+      document.body.classList.toggle('is-tonnetz', view_ === 'tonnetz');
       $('circle').toggleAttribute('hidden', view_ !== 'circle');
       document.body.classList.toggle('is-circle', view_ === 'circle');
       if (view_ === 'graph') resize();
