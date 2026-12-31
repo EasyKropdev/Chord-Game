@@ -1,0 +1,21 @@
+/* Меню «Акорди» */
+.chord-types, .chord-grid, .chords-empty { box-sizing: border-box; width: 100%; max-width: 760px; margin: 12px auto 0; }
+
+.chord-types { display: flex; gap: 6px; }
+.chord-types button { flex: 1; min-width: 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: var(--bg-surface); box-shadow: var(--shadow-float); color: var(--text-primary); font: 650 .84rem Inter, system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+.chord-types button[aria-pressed="true"] { background: var(--accent-ink); color: var(--on-accent); }
+
+.chord-grid { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.chord-card { padding: 14px 10px; border-radius: var(--radius-card); background: var(--bg-surface); box-shadow: var(--shadow-card); text-align: center; }
+.chord-card h2 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; }
+.chord-card p { margin: 2px 0 8px; color: var(--text-secondary); font-size: .8rem; }
+.chord-card svg { display: block; width: 100%; max-width: 160px; margin: 0 auto; }
+.chord-card .chord-notes { margin: 8px 0 0; padding: 6px; border-radius: var(--radius-control); background: var(--bg-tint); font-weight: 650; }
+
+.chords-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: calc(100svh - var(--nav-h) - var(--nav-bottom) - 72px); margin-top: 0; text-align: center; }
+.chords-empty h1 { margin: 0; font-size: 1.5rem; }
+.chords-empty p { margin: 0; max-width: 280px; color: var(--text-secondary); font-size: .9rem; line-height: 1.5; }
+.chords-empty button { min-height: 48px; padding: 0 28px; border: 0; border-radius: var(--radius-pill); background: var(--accent-ink); box-shadow: var(--shadow-float); color: var(--on-accent); font: 650 .9rem Inter, system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+[data-theme="light"] .chords-empty button:hover { background: #2d2f36; }
+
+.chord-types button:active, .chords-empty button:active { transform: scale(.98); }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <title>Guitar Room — Створюй</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="theme.css?v=5">
+  <link rel="stylesheet" href="pages.css?v=7">
+  <link rel="stylesheet" href="create.css?v=4">
+  <link rel="stylesheet" href="create-chords.css?v=1">
+  <script src="nav.js?v=9"></script>
+  <script src="create-chords.js?v=1" defer></script>
+  <script src="create.js?v=4" defer></script>
+</head>
+<body class="page-create">
+  <div class="view" data-panel="main">
+    <section class="hero">
+      <p class="eyebrow">Створюй</p>
+      <h1>Майстерня</h1>
+    </section>
+    <div class="current" aria-live="polite"><span>Стрій</span><b id="tuningName"></b></div>
+    <div class="chords">
+      <h2>Акорди</h2>
+      <p>Тут з’являться акорди, які ти обереш у бібліотеках.</p>
+    </div>
+  </div>
+  <div class="view" data-panel="chords" hidden></div>
+  <div class="view" data-panel="tunings" hidden>
+    <section class="hero">
+      <p class="eyebrow">Майстерня</p>
+      <h1>Строї</h1>
+      <p>Обери стрій і налаштуй під нього гітару.</p>
+    </section>
+    <ul class="tunings" aria-label="Строї гітари"></ul>
+  </div>
+</body>
+</html>

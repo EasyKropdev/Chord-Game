@@ -89,6 +89,8 @@
     .card--play    { --tone: #c6a8fa; --accent: #5547d9; }
     .card--schemes { --tone: #ffc5a7; --accent: #dc531b; }
     .card--explore { --tone: #c2b174; --accent: #246b4b; }
+    .card--create  { --tone: #BA6859; --accent: #4f1c14; }
+    .card.card--create { --card-ink: #120f17; }
 
     .eyebrow {
       display: flex;
@@ -154,7 +156,8 @@
     /* Індикатори каруселі — лише на телефоні */
     .indicators { display: none; }
 
-    @media (max-width: 700px) {
+    /* 4 картки в ряд не вміщаються на вузьких екранах — там карусель */
+    @media (max-width: 1120px) {
       .menu {
         --card-w: min(260px, 74vw);
         justify-content: flex-start;
@@ -289,12 +292,27 @@
       </div>
       <span class="cta">Дослідити</span>
     </a>
+
+    <a class="card card--create" href="create.html">
+      <p class="eyebrow">Майстерня 04</p>
+      <h2>Створюй</h2>
+      <p class="description">Обирай стрій і налаштовуй гітару</p>
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 190 220" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path opacity=".55" d="M28 150h134M28 168h134M28 186h134"/>
+          <path d="M62 112l68-68 20 20-68 68-27 7zM116 58l20 20"/>
+          <path d="M48 46v28M34 60h28"/>
+        </svg>
+      </div>
+      <span class="cta">Створити</span>
+    </a>
   </main>
 
   <div class="indicators">
     <button type="button" aria-label="Давай зіграємо"></button>
     <button type="button" aria-label="Схеми"></button>
     <button type="button" aria-label="Досліджуй"></button>
+    <button type="button" aria-label="Створюй"></button>
   </div>
 
   <div class="loader" role="status" aria-label="Завантаження">
