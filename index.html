@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#121212">
   <title>Guitar Room — Меню</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/jpeg" href="icon.jpeg">
-  <link rel="apple-touch-icon" href="icon.jpeg">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,7 +29,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      min-height: 100dvh;
+      min-height: 100svh;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
@@ -345,6 +345,7 @@
       cards.forEach(card => card.classList.remove('is-pressed'));
       setActive();
     });
+    setActive(); // до першого кадру, щоб активна картка не підстрибувала
   </script>
 </body>
 </html>

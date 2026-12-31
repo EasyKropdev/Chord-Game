@@ -11,9 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-  <link rel="icon" type="image/jpeg" href="icon.jpeg">
-  <link rel="apple-touch-icon" href="icon.jpeg">
-  <link rel="shortcut icon" href="icon.jpeg">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   
   <style>
     :root { color-scheme: dark; --line: #2a2a2a; --muted: #8c8c8c; }
@@ -146,8 +145,8 @@
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
     .animate-pop-in {
@@ -178,7 +177,8 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=5">
-  <link rel="stylesheet" href="pages.css?v=6">
+  <link rel="stylesheet" href="pages.css?v=7">
+  <link rel="stylesheet" href="pauses.css?v=3">
   <script src="nav.js?v=6"></script>
 </head>
 <body class="page-play">
@@ -190,15 +190,45 @@
   </header>
 
   <main id="menuScreen" class="animate-pop-in">
-    <div class="hero">
-      <p class="eyebrow">Режим 01</p>
-      <h1>5 сердечок</h1>
-      <p id="menuInfo" class="muted"></p>
+    <div class="modes-wrap">
+      <div class="modes" id="modes">
+        <div class="hero">
+          <p class="eyebrow">Режим 01</p>
+          <h1>5 сердечок</h1>
+          <p id="menuInfo" class="muted"></p>
+        </div>
+        <div class="hero">
+          <p class="eyebrow">Режим 02</p>
+          <h1>Паузи</h1>
+          <p class="muted">Порахуй тишу до сигналу</p>
+        </div>
+      </div>
+      <div class="mode-nav">
+      <button type="button" class="mode-arrow" data-step="-1" aria-label="Попередній режим">‹</button>
+      <div class="mode-dots">
+        <button type="button" aria-label="5 сердечок"></button>
+        <button type="button" aria-label="Паузи"></button>
+      </div>
+      <button type="button" class="mode-arrow" data-step="1" aria-label="Наступний режим">›</button>
+      </div>
     </div>
+    <div id="pausePanel" class="pauses-panel hidden"></div>
     <p id="settingsError" class="hidden muted">Обери хоча б один акорд у налаштуваннях.</p>
     <div class="stack">
       <button id="startGameBtn" class="primary">Грати</button>
       <button id="openSettingsBtn">Налаштування</button>
+    </div>
+  </main>
+
+  <main id="pauseScreen" class="hidden animate-pop-in">
+    <div class="box">
+      <div id="pauseCard" class="stack" style="align-items:center"></div>
+      <div id="pauseBeat" aria-hidden="true">•</div>
+      <p id="pauseStatus" class="muted" aria-live="polite"></p>
+    </div>
+    <div class="stack">
+      <button id="pauseAgain" class="primary">Стоп</button>
+      <button id="pauseBack">Назад</button>
     </div>
   </main>
 
@@ -543,6 +573,7 @@
     });
 
     startGameBtn.addEventListener('click', () => {
+      if (window.PauseGame?.active()) return window.PauseGame.start();
       if (selectedChordIds.size === 0) {
         settingsError.classList.remove('hidden');
         soundCrack();
@@ -831,5 +862,6 @@
     renderSettings();
     renderHearts();
   </script>
+  <script src="pauses.js?v=3"></script>
 </body>
 </html>
