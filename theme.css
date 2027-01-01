@@ -54,6 +54,11 @@ html body {
   background-color: var(--bg-top, var(--bg-page));
 }
 
+/* iOS з домашнього екрана: dvh після переходу між сторінками може рахуватися меншим, 100vh стабільний */
+@media (display-mode: standalone) {
+  html body { min-height: 100vh; }
+}
+
 [data-theme="light"] { --bg-top: #e7e0fb; }
 
 [data-theme="light"] body {

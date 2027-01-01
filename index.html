@@ -236,7 +236,7 @@
       *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="theme.css?v=5">
+  <link rel="stylesheet" href="theme.css?v=6">
   <script src="nav.js?v=6"></script>
 </head>
 <body>
@@ -362,6 +362,7 @@
       timer = null;
       loader.classList.remove('is-visible');
       cards.forEach(card => card.classList.remove('is-pressed'));
+      window.scrollTo(0, 0);
       setActive();
     });
     setActive(); // до першого кадру, щоб активна картка не підстрибувала
