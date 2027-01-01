@@ -171,7 +171,7 @@
       const max = Math.max(0, el.scrollHeight - el.clientHeight);
       const rawY = isDoc ? (window.scrollY ?? el.scrollTop) : el.scrollTop;
       const y = Math.max(0, Math.min(rawY, max));
-      if (!mobile.matches || page === 'index') return; // на головній бар завжди видно
+      if (!mobile.matches) return;
       // коли сторінка майже не скролиться або користувач біля верху — бар завжди видно
       if (max <= 40 || y <= 8) {
         nav.classList.remove('is-hidden');

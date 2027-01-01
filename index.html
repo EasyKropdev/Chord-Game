@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="GLab">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
     // До рендера, щоб тема не блимала
     try {
@@ -175,10 +175,6 @@
         --k: calc(.94 + var(--p, 0) * .06);
         opacity: calc(.7 + var(--p, 0) * .3);
         transition: none;
-        /* окремий GPU-шар: без смужок-артефактів під час масштабування */
-        will-change: transform, opacity;
-        -webkit-backface-visibility: hidden;
-        backface-visibility: hidden;
       }
 
       .indicators { display: flex; justify-content: center; padding: 6px 24px; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -201,12 +197,6 @@
         transition: width .2s, opacity .2s;
       }
       .indicators button[aria-current="true"]::before { width: 22px; opacity: 1; }
-    }
-
-    /* PWA: сторінка на весь екран, як довгі сторінки (Таби), щоб фон і бар доходили до низу */
-    @media (display-mode: standalone) {
-      html { min-height: calc(100% + env(safe-area-inset-top)); }
-      body { min-height: 100vh; }
     }
 
     /* ===== Завантаження ===== */
@@ -247,8 +237,8 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=7">
-  <link rel="stylesheet" href="bg.css?v=8">
-  <script src="nav.js?v=10"></script>
+  <link rel="stylesheet" href="bg.css?v=1">
+  <script src="nav.js?v=6"></script>
 </head>
 <body>
   <h1 class="brand">Guitar Room</h1>
@@ -340,31 +330,8 @@
 
     // Карусель
     const centerOf = card => card.offsetLeft + card.offsetWidth / 2;
-    const leftFor = card => centerOf(card) - menu.clientWidth / 2;
-
-    // Плавне доїжджання: кожен кадр скрол наближається до цілі
-    const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    let raf = 0, goal = 0, drag = null;
-    function glide(to) {
-      goal = Math.max(0, Math.min(to, menu.scrollWidth - menu.clientWidth));
-      menu.style.scrollSnapType = 'none';
-      if (raf) return;
-      let pos = menu.scrollLeft, last = performance.now();
-      const tick = now => {
-        const k = calm.matches ? 1 : 1 - Math.exp(-Math.max(0, now - last) / 120);
-        last = Math.max(last, now);
-        pos += (goal - pos) * k;
-        if (Math.abs(goal - pos) < .5) pos = goal;
-        menu.scrollLeft = pos;
-        if (pos !== goal || drag?.moved) raf = requestAnimationFrame(tick);
-        else stopGlide();
-      };
-      raf = requestAnimationFrame(tick);
-    }
-    function stopGlide() {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      menu.style.scrollSnapType = '';
+    function scrollToCard(card, behavior = 'smooth') {
+      menu.scrollTo({ left: centerOf(card) - menu.clientWidth / 2, behavior });
     }
     function setActive() {
       const center = menu.scrollLeft + menu.clientWidth / 2;
@@ -372,19 +339,19 @@
       const step = cards[1].offsetLeft - cards[0].offsetLeft;
       const active = cards.reduce((a, b) => distance(b) < distance(a) ? b : a);
       cards.forEach((card, i) => {
-        const p = Math.max(0, 1 - distance(card) / step);
-        card.style.setProperty('--p', (p * p * (3 - 2 * p)).toFixed(4));
+        card.style.setProperty('--p', Math.max(0, 1 - distance(card) / step).toFixed(3));
         dots[i].setAttribute('aria-current', card === active);
       });
     }
     menu.addEventListener('scroll', setActive, { passive: true });
     addEventListener('resize', setActive);
-    dots.forEach((dot, i) => dot.addEventListener('click', () => glide(leftFor(cards[i]))));
-    menu.addEventListener('pointerdown', stopGlide, { passive: true });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => scrollToCard(cards[i])));
 
     // Свайп по крапках гортає картки: 32px пальцем = одна картка
     const indicators = document.querySelector('.indicators');
+    let drag = null, snapTimer;
     indicators.addEventListener('pointerdown', e => {
+      clearTimeout(snapTimer);
       drag = { x: e.clientX, left: menu.scrollLeft, moved: false };
     });
     indicators.addEventListener('pointermove', e => {
@@ -394,13 +361,15 @@
         if (Math.abs(dx) < 6) return;
         drag.moved = true;
         indicators.setPointerCapture(e.pointerId);
+        menu.style.scrollSnapType = 'none';
       }
-      glide(drag.left + dx / 32 * (cards[1].offsetLeft - cards[0].offsetLeft));
+      menu.scrollLeft = drag.left + dx / 32 * (cards[1].offsetLeft - cards[0].offsetLeft);
     });
     function endDrag() {
       if (drag?.moved) {
-        const center = goal + menu.clientWidth / 2;
-        glide(leftFor(cards.reduce((a, b) => Math.abs(centerOf(b) - center) < Math.abs(centerOf(a) - center) ? b : a)));
+        const center = menu.scrollLeft + menu.clientWidth / 2;
+        scrollToCard(cards.reduce((a, b) => Math.abs(centerOf(b) - center) < Math.abs(centerOf(a) - center) ? b : a));
+        snapTimer = setTimeout(() => menu.style.scrollSnapType = '', 400);
       }
       drag = null;
     }
