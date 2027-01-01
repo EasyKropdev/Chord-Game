@@ -1,9 +1,9 @@
 /* Карусель режимів і гра «Паузи» на game.html. Токени — з theme.css */
 .modes-wrap { width: 100%; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.modes { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; --side: calc(50vw - min(50vw - 18px, 310px)); margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 14px; scroll-padding-inline: var(--side); }
+.modes { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; --side: calc(50vw - min(50vw - 18px, 310px)); margin-inline: calc(-1 * var(--side)); margin-bottom: -18px; padding: 0 var(--side) 32px; scroll-padding-inline: var(--side); }
 .modes::-webkit-scrollbar { display: none; }
-.modes .hero { flex: 0 0 calc(100% - 28px); scroll-snap-align: start; }
-.mode-nav { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.modes .hero { flex: 0 0 calc(100% - 28px); scroll-snap-align: start; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); } /* м'яка тінь, що вміщається в padding і не обрізається лінією */
+.mode-nav { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .mode-dots { display: flex; justify-content: center; }
 .mode-nav .mode-arrow { display: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--bg-tint); box-shadow: none; font-size: 1.3rem; line-height: 1; place-items: center; }
 @media (hover: hover) and (pointer: fine) { .mode-nav .mode-arrow { display: grid; } }

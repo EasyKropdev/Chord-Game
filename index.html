@@ -82,8 +82,9 @@
       color: var(--card-ink);
       box-shadow: var(--shadow-card);
       text-decoration: none;
-      transform: translateY(var(--y, 0px)) scale(calc(var(--s, 1) * var(--k, 1)));
-      transition: transform .3s cubic-bezier(.22, .8, .28, 1), background-color .2s;
+      transform: translateY(var(--y, 0px)) scale(var(--k, 1));
+      /* натискання — окрема властивість scale, щоб не заважати анімації свайпу */
+      transition: transform .3s cubic-bezier(.22, .8, .28, 1), scale .45s cubic-bezier(.25, .8, .25, 1), background-color .2s;
       scroll-snap-align: center;
     }
 
@@ -148,7 +149,7 @@
       text-align: center;
     }
 
-    .card:active, .card.is-pressed { --s: .98; }
+    .card:active, .card.is-pressed { scale: .97; transition-duration: .3s, .25s, .2s; }
 
     @media (min-width: 701px) and (hover: hover) {
       .card:hover, .card:focus-visible { --y: -8px; }
@@ -174,12 +175,14 @@
         --y: calc(var(--p, 0) * -10px);
         --k: calc(.94 + var(--p, 0) * .06);
         opacity: calc(.7 + var(--p, 0) * .3);
-        transition: none;
+        transition: scale .45s cubic-bezier(.25, .8, .25, 1);
         /* окремий GPU-шар: без смужок-артефактів під час масштабування */
         will-change: transform, opacity;
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
       }
+
+      .card:active, .card.is-pressed { transition-duration: .25s; }
 
       .indicators { display: flex; justify-content: center; padding: 6px 24px; touch-action: none; user-select: none; -webkit-user-select: none; }
       .indicators button {
@@ -221,7 +224,7 @@
       visibility: hidden;
       transition: opacity .12s ease, visibility .12s;
     }
-    .loader.is-visible { opacity: 1; visibility: visible; transition-delay: .12s; }
+    .loader.is-visible { opacity: 1; visibility: visible; transition-delay: .25s; }
     .loader-row { display: flex; gap: 14px; }
     .loader-row span {
       width: 46px;
@@ -406,6 +409,9 @@
     }
     indicators.addEventListener('pointerup', endDrag);
     indicators.addEventListener('pointercancel', endDrag);
+
+    // iOS вмикає :active лише коли є обробник дотику
+    menu.addEventListener('touchstart', () => {}, { passive: true });
 
     // Перехід із завантаженням
     cards.forEach(card => card.addEventListener('click', event => {
