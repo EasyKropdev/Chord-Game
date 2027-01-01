@@ -23,12 +23,14 @@ body::before, body::after {
   pointer-events: none;
 }
 body::before {
-  inset: calc(-25% - 200px) -25%;
+  inset: -200px 0; /* той самий розмір, що й шар з крапками */
   /* кожна пляма згасає до країв блоку, тому обрізів не видно */
   background:
     radial-gradient(ellipse 36% 28% at 38% 32%, var(--glow-1), transparent),
     radial-gradient(ellipse 36% 26% at 62% 48%, var(--glow-2), transparent),
     radial-gradient(ellipse 40% 28% at 45% 69%, var(--glow-3), transparent);
+  background-size: 130% 130%;
+  background-repeat: no-repeat;
   animation: glow-drift 18s ease-in-out infinite alternate;
 }
 body::after {
@@ -57,10 +59,16 @@ body::after {
   }
 }
 html:has(body.page-explore:not(.is-circle)) { background-image: none !important; }
+/* Safari, головна: шари належать сторінці (не fixed), тому заходять під панелі */
+@media (max-width: 700px) and (display-mode: browser) {
+  body:has(.menu) { position: relative; }
+  body:has(.menu)::before,
+  body:has(.menu)::after { position: absolute; inset: -200px 0 -120px; }
+}
 @keyframes glow-drift {
-  0%   { transform: translate3d(-9%, -6%, 0) scale(1); }
-  50%  { transform: translate3d(7%, 3%, 0) scale(1.14); }
-  100% { transform: translate3d(-3%, 9%, 0) scale(1); }
+  0%   { background-position: 0% 0%; }
+  50%  { background-position: 100% 40%; }
+  100% { background-position: 30% 100%; }
 }
 
 /* граф і Tonnetz без фону */
