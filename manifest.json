@@ -1,12 +1,12 @@
 {
-  "short_name": "Акорди & Серця",
-  "name": "Акорди & Серця",
+  "short_name": "GLab",
+  "name": "GLab",
   "icons": [
     {
-      "src": "icon.png",
-      "type": "image/jpeg",
+      "src": "favicon.png",
+      "type": "image/png",
       "sizes": "512x512",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
   "start_url": "./index.html",

@@ -1,0 +1,34 @@
+/* Частини пісні */
+.song { box-sizing: border-box; width: 100%; max-width: 760px; margin: 10px auto 0; }
+.song-order { padding: 4px 0; }
+
+/* лінія належить контейнеру, а не точкам, тому не розривається під час перестановки */
+.song-line { --rail: color-mix(in srgb, var(--text-muted) 35%, transparent); position: relative; display: flex; overflow-x: auto; padding: 2px 0; background: linear-gradient(var(--rail), var(--rail)) center / calc(100% - 44px) 2px no-repeat; }
+.song-line:empty { display: none; }
+.song .song-dot { flex: 1 0 44px; position: relative; height: 44px; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--on-accent); cursor: grab; touch-action: none; user-select: none; }
+.song-dot::after { content: ""; position: absolute; z-index: -1; left: calc(50% - 13px); top: 9px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-ink); box-shadow: var(--shadow-float); transition: scale .12s; }
+.song .song-dot { font: 700 .68rem/44px Inter, system-ui, sans-serif; isolation: isolate; }
+.song .song-dot.is-dragging { z-index: 1; cursor: grabbing; }
+.song-dot.is-dragging::after { scale: 1.15; }
+
+.song-add, .song-form button { min-height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--accent-ink); color: var(--on-accent); font: 650 .84rem Inter, system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+.song-add { width: 100%; margin-top: 8px; }
+[data-theme="light"] .song-add:hover, [data-theme="light"] .song-form button:hover { background: #2d2f36; }
+.song-add:active, .song-form button:active { transform: scale(.98); }
+.song-form { display: flex; gap: 6px; margin-top: 8px; }
+.song-form[hidden] { display: none; }
+.song-form input { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-control); background: var(--bg-surface); box-shadow: var(--shadow-float); color: var(--text-primary); font: 1rem Inter, system-ui, sans-serif; }
+.song-form button { padding: 0 18px; }
+
+.song-part { position: relative; }
+.song-part .tab-editor .tab-head { padding-right: 52px; }
+.song-part .part-remove { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--bg-tint); box-shadow: none; color: var(--text-primary); font: 650 1.2rem Inter, system-ui, sans-serif; cursor: pointer; }
+.song-part .part-remove:active { transform: scale(.98); }
+.song-part .tab-editor:not(:has(.tab-head[aria-expanded="false"])) .tab-head { min-height: 32px; }
+
+.part-empty { margin: 0; padding: 16px 12px; border-radius: var(--radius-control); background: var(--bg-tint); color: var(--text-secondary); font-size: .86rem; text-align: center; }
+.chord-tools { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.song-part .tab-editor .chord-tools .chord-tool { flex: 1; width: auto; border-radius: var(--radius-control); font-size: 1.2rem; }
+.part-picker { margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) { .song-dot::after { transition: none; } }

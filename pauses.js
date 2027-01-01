@@ -69,6 +69,7 @@
   function setMode(next) {
     mode = next;
     dots.forEach((d, i) => d.setAttribute('aria-current', i === mode));
+    [...modes.children].forEach((card, i) => card.setAttribute('aria-pressed', i === mode));
     panel.classList.toggle('hidden', mode !== 1);
     $('openSettingsBtn').classList.toggle('hidden', mode === 1);
     $('settingsError').classList.add('hidden');
@@ -83,6 +84,19 @@
   }, { passive: true });
   const scrollToMode = i => modes.scrollTo({ left: i ? maxScroll() : 0, behavior: 'smooth' });
   dots.forEach((d, i) => d.addEventListener('click', () => { setMode(i); scrollToMode(i); }));
+
+  // вибір режиму кліком по плашці або клавіатурою
+  [...modes.children].forEach((card, i) => {
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    const pick = () => { setMode(i); scrollToMode(i); };
+    card.addEventListener('click', pick);
+    card.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      pick();
+    });
+  });
 
   // стрілки (ПК) і згасання країв там, де плашка обрізана
   const arrows = [...document.querySelectorAll('.mode-arrow')];

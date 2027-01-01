@@ -6,12 +6,19 @@
   <meta name="theme-color" content="#121212">
   <title>Guitar Room — Створюй</title>
   <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <meta name="apple-mobile-web-app-title" content="GLab">
   <link rel="stylesheet" href="theme.css?v=5">
   <link rel="stylesheet" href="pages.css?v=7">
   <link rel="stylesheet" href="create.css?v=4">
-  <link rel="stylesheet" href="create-chords.css?v=1">
+  <link rel="stylesheet" href="create-chords.css?v=4">
+  <link rel="stylesheet" href="create-tab.css?v=3">
+  <link rel="stylesheet" href="create-song.css?v=5">
   <script src="nav.js?v=9"></script>
-  <script src="create-chords.js?v=1" defer></script>
+  <script src="create-chords.js?v=4" defer></script>
+  <script src="create-tab.js?v=5" defer></script>
+  <script src="create-song.js?v=3" defer></script>
   <script src="create.js?v=4" defer></script>
 </head>
 <body class="page-create">
@@ -25,6 +32,8 @@
       <h2>Акорди</h2>
       <p>Тут з’являться акорди, які ти обереш у бібліотеках.</p>
     </div>
+    <section class="tab-editor" aria-label="Моя мелодія"></section>
+    <div class="song"></div>
   </div>
   <div class="view" data-panel="chords" hidden></div>
   <div class="view" data-panel="tunings" hidden>

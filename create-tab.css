@@ -1,0 +1,48 @@
+/* Табулатура в «Майстерні» */
+.tab-editor { box-sizing: border-box; width: 100%; max-width: 760px; margin: 10px auto 0; padding: 18px; }
+.tab-editor h2 { margin: 0; }
+.tab-editor .tab-head { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0 6px 0 0; background: transparent; font: 700 1.15rem var(--font-display); text-align: left; }
+.tab-head::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.tab-head[aria-expanded="true"]::after { rotate: 225deg; translate: 0 2px; }
+.tab-editor:has(.tab-head[aria-expanded="false"]) { padding-block: 8px; }
+.tab-body { margin-top: 6px; }
+
+.tab-editor button { box-sizing: border-box; min-height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--bg-tint); box-shadow: none; color: var(--text-primary); font: 650 .84rem Inter, system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+.tab-editor button:active { transform: scale(.98); }
+.tab-editor button:disabled { opacity: .4; cursor: default; }
+.tab-editor .tab-main { padding: 0 20px; background: var(--accent-ink); color: var(--on-accent); }
+[data-theme="light"] .tab-editor .tab-main:hover { background: #2d2f36; }
+
+.tab-board { display: flex; gap: 6px; padding: 6px 10px; border-radius: var(--radius-control); background: var(--bg-tint); }
+.tab-names { display: grid; grid-template-rows: repeat(6, 22px); align-items: center; min-width: 22px; font-size: .76rem; color: var(--text-secondary); }
+.tab-scroll { flex: 1; min-width: 0; display: flex; overflow-x: auto; padding-bottom: 4px; }
+.tab-col { flex: none; display: grid; grid-template-rows: repeat(6, 22px); }
+
+.tab-editor .tab-cell { position: relative; width: 34px; min-height: 0; height: 22px; padding: 0; display: grid; place-items: center; border-radius: 0; background: transparent; }
+.tab-cell::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--text-muted); opacity: .45; }
+.tab-cell span { position: relative; min-width: 22px; line-height: 20px; font-size: .78rem; border-radius: var(--radius-pill); font-variant-numeric: tabular-nums; }
+.tab-cell span:not(:empty) { background: var(--bg-surface); }
+.tab-cell[aria-pressed="true"] span { height: 20px; background: var(--accent-ink); color: var(--on-accent); }
+
+.tab-editor .tab-barline { flex: none; position: relative; width: 18px; padding: 0; border-radius: var(--radius-control); background: transparent; }
+.tab-barline::before { content: ""; position: absolute; left: 8px; top: 11px; bottom: 11px; width: 2px; background: var(--text-muted); }
+.tab-barline[aria-pressed="true"]::before { left: 7px; width: 4px; background: var(--accent-ink); }
+
+.tab-editor .tab-toggle { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 8px; }
+.tab-toggle::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.tab-toggle[aria-expanded="true"]::after { rotate: 225deg; translate: 0 2px; }
+
+.tab-hint { margin: 10px 0; min-height: 1.3em; font-size: .86rem; color: var(--text-secondary); text-align: center; }
+.tab-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tab-row button { flex: 1 0 auto; min-width: 44px; padding: 0 12px; }
+.tab-frets { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; }
+.tab-frets button { min-width: 0; padding: 0; }
+
+.tab-editor details { margin-top: 12px; font-size: .86rem; }
+.tab-editor summary { min-height: 32px; color: var(--text-secondary); cursor: pointer; }
+.tab-editor pre { margin: 0; padding: 12px; overflow-x: auto; border-radius: var(--radius-control); background: var(--bg-tint); line-height: 1.4; user-select: all; }
+
+.tab-empty { display: grid; justify-items: center; gap: 12px; padding: 24px 12px; border-radius: var(--radius-control); background: var(--bg-tint); text-align: center; }
+.tab-empty p { margin: 0; font-size: .86rem; color: var(--text-secondary); }
+
+@media (prefers-reduced-motion: reduce) { .tab-editor button { transition: none; } }

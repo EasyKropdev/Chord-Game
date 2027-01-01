@@ -32,6 +32,20 @@
 #pauseCard .rest-icon { width: 96px; height: 96px; }
 #pauseBeat { font-size: 3.6rem; font-weight: 700; line-height: 1.2; min-height: 1.2em; font-variant-numeric: tabular-nums; }
 
+/* плашки тримаються на місці, коли під ними змінюється кількість кнопок */
+#menuScreen { flex: 1; margin: 0; padding-top: clamp(24px, 10vh, 110px); }
+/* керування посередині між плашками й баром; паузи тримаються разом із «Грати» */
+#menuScreen > .pauses-panel { margin-top: auto; }
+#menuScreen > .stack { margin-block: auto; }
+#menuScreen > .pauses-panel:not(.hidden) ~ .stack { margin-top: 0; }
+
 @media (min-width: 900px) and (pointer: fine) {
-  #menuScreen > .modes-wrap { align-self: flex-start; width: 320px; }
+  #menuScreen { padding-top: 0; }
+  #menuScreen > .modes-wrap { align-self: flex-start; width: 656px; max-width: 100%; }
+  /* обидва режими поруч, вибір кліком */
+  .modes { gap: 16px; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .modes .hero { flex: 1 1 0; min-width: 0; cursor: pointer; transition: transform .12s, box-shadow .2s; }
+  .modes .hero[aria-pressed="true"] { box-shadow: var(--shadow-card), 0 0 0 3px var(--accent-ink); }
+  .modes .hero:active { transform: scale(.98); }
+  .mode-nav { display: none; }
 }

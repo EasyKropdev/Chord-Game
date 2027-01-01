@@ -42,12 +42,22 @@
 
 html {
   min-height: 100%;
-  background: var(--bg-page);
+  background-color: var(--bg-top, var(--bg-page));
 }
 
+html, body { overscroll-behavior-y: none; }
+
+/* подвійний селектор, щоб перекрити min-height у стилях сторінок */
+html body {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  background-color: var(--bg-top, var(--bg-page));
+}
+
+[data-theme="light"] { --bg-top: #e7e0fb; }
+
 [data-theme="light"] body {
-  background: linear-gradient(180deg, #e7e0fb 0%, #f5f6fa 100%);
-  background-repeat: no-repeat;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-page) 100%) no-repeat var(--bg-top);
 }
 
 /* ===== Нижній бар ===== */

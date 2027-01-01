@@ -184,11 +184,13 @@
   function setView(name) {
     const scales = name === 'scales';
     const rhythm = name === 'rhythm';
+    const tabs = name === 'tabs';
     stop();
     view.hidden = !scales;
     document.getElementById('rhythmView').hidden = !rhythm;
-    schemes.hidden = scales || rhythm;
-    document.querySelector('.hero h1').textContent = scales ? 'Гами' : rhythm ? 'Тривалості та паузи' : 'Ноти та акорди';
+    document.getElementById('tabsView').hidden = !tabs;
+    schemes.hidden = scales || rhythm || tabs;
+    document.querySelector('.hero h1').textContent = scales ? 'Гами' : rhythm ? 'Тривалості та паузи' : tabs ? 'Таби' : 'Ноти та акорди';
     document.querySelector('.wrap').scrollTop = 0;
     scrollTo(0, 0);
   }
