@@ -1,16 +1,17 @@
 /* Живий зернистий фон. Підключається після всіх інших стилів сторінки */
 :root {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
   --glow-1: rgba(139, 92, 246, .26);
   --glow-2: rgba(236, 72, 153, .12);
   --glow-3: rgba(59, 130, 246, .17);
-  --dot-color: rgba(92, 78, 170, .28);
+  --dot-color: rgba(150, 135, 230, .38);
+  --dots: radial-gradient(circle, var(--dot-color) .75px, transparent 1.25px);
 }
 [data-theme="light"] {
   --glow-1: rgba(139, 92, 246, .34);
   --glow-2: rgba(236, 72, 153, .2);
   --glow-3: rgba(59, 130, 246, .22);
-  --dot-color: rgba(62, 48, 150, .18);
+  --dot-color: rgba(62, 48, 150, .24);
+  --dots: radial-gradient(circle, var(--dot-color) .75px, transparent 1.25px);
 }
 /* темніший фон, крім графа і Tonnetz */
 html[data-theme="dark"]:not(:has(body.page-explore:not(.is-circle))) { --bg-page: #09090c; }
@@ -22,8 +23,16 @@ body::before, body::after {
   z-index: -1;
   pointer-events: none;
 }
+/* основний фон: колір + векторні крапки на весь екран */
 body::before {
-  inset: -200px 0; /* той самий розмір, що й шар з крапками */
+  inset: 0;
+  background: var(--dots) 0 0 / 24px 24px var(--bg-page);
+}
+/* у світлій темі крізь крапки видно градієнт body */
+[data-theme="light"] body::before { background-color: transparent; }
+/* свічення поверх крапок */
+body::after {
+  inset: 0;
   /* кожна пляма згасає до країв блоку, тому обрізів не видно */
   background:
     radial-gradient(ellipse 36% 28% at 38% 32%, var(--glow-1), transparent),
@@ -33,29 +42,11 @@ body::before {
   background-repeat: no-repeat;
   animation: glow-drift 18s ease-in-out infinite alternate;
 }
-body::after {
-  inset: -200px 0;
-  background-image:
-    radial-gradient(var(--dot-color) 1px, transparent 1.6px),
-    var(--grain);
-  background-size: 12px 12px, 160px 160px;
-}
-/* PWA: короткий перехід лише біля статус-бару; у Safari крапки йдуть до самих країв */
-@media (max-width: 700px) and (display-mode: standalone) {
-  body::after {
-    background-image:
-      linear-gradient(to bottom, transparent, var(--bg-page) 200px, transparent),
-      radial-gradient(var(--dot-color) 1px, transparent 1.6px),
-      var(--grain);
-    background-size: 100% 260px, 12px 12px, 160px 160px;
-    background-repeat: no-repeat, repeat, repeat;
-  }
-}
 /* при відтягуванні екрана фіксований шар зсувається, тож крапки є й під ним */
 @media (max-width: 700px) {
   html[data-theme] {
-    background-image: radial-gradient(var(--dot-color) 1px, transparent 1.6px), var(--grain);
-    background-size: 12px 12px, 160px 160px;
+    background-image: var(--dots);
+    background-size: 24px 24px;
   }
 }
 html:has(body.page-explore:not(.is-circle)) { background-image: none !important; }
@@ -63,13 +54,6 @@ html:has(body.page-explore:not(.is-circle)) { background-image: none !important;
 @media (max-width: 700px) and (orientation: portrait) {
   html:has(.menu), html:has(.menu) body { overflow: hidden; overscroll-behavior: none; }
   html:has(.menu) body { touch-action: pan-x pinch-zoom; }
-}
-/* Safari не малює fixed-шари за панелями, тому тут рівний фон на весь екран */
-@media (max-width: 700px) and (display-mode: browser) {
-  html[data-theme]:has(.menu),
-  html[data-theme]:has(.menu) body { background: var(--bg-page); }
-  body:has(.menu)::before,
-  body:has(.menu)::after { display: none; }
 }
 /* висота карток за видимою областю, щоб все вміщалось без скролу */
 @media (max-width: 700px) and (orientation: portrait) and (display-mode: browser) {
@@ -86,5 +70,5 @@ body.page-explore:not(.is-circle)::before,
 body.page-explore:not(.is-circle)::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before { animation: none; }
+  body::after { animation: none; }
 }

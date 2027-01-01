@@ -12,7 +12,7 @@
     root.dataset.theme = theme;
     const light = theme === 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = light ? '#f5f6fa' : '#121212';
+    if (meta) meta.content = light ? '#f5f6fa' : '#09090c';
     if (!themeBtn) return;
     themeBtn.parentElement.querySelector('b').textContent = light ? 'Світла' : 'Темна';
     themeBtn.setAttribute('aria-label', light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');

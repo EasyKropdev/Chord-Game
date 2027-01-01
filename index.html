@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#121212">
+  <meta name="theme-color" content="#09090c">
   <title>Guitar Room — Меню</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="favicon.png">
@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="GLab">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
     // До рендера, щоб тема не блимала
     try {
@@ -36,7 +36,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: max(24px, env(safe-area-inset-top)) 0 calc(var(--nav-h) + 36px + env(safe-area-inset-bottom));
+      padding: max(24px, env(safe-area-inset-top)) env(safe-area-inset-right) calc(var(--nav-h) + 36px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
       background: var(--bg-page);
       color: var(--text-primary);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -247,8 +247,8 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=7">
-  <link rel="stylesheet" href="bg.css?v=9">
-  <script src="nav.js?v=10"></script>
+  <link rel="stylesheet" href="bg.css?v=10">
+  <script src="nav.js?v=11"></script>
 </head>
 <body>
   <h1 class="brand">Guitar Room</h1>
