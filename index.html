@@ -203,21 +203,10 @@
       .indicators button[aria-current="true"]::before { width: 22px; opacity: 1; }
     }
 
-    /* PWA: екран зафіксований, тож iOS не може «підкинути» сторінку вгору */
-    @media (display-mode: standalone) and (max-width: 1120px) {
-      html { height: 100%; overflow: hidden; }
-      body {
-        position: fixed;
-        inset: 0;
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: none;
-        justify-content: flex-start;
-      }
-      body > * { flex-shrink: 0; }
-      /* центрування, яке не обрізає верх на низьких екранах */
-      .brand { margin-top: auto; }
-      .indicators { margin-bottom: auto; }
+    /* PWA: сторінка на весь екран, як довгі сторінки (Таби), щоб фон і бар доходили до низу */
+    @media (display-mode: standalone) {
+      html { min-height: calc(100% + env(safe-area-inset-top)); }
+      body { min-height: 100vh; }
     }
 
     /* ===== Завантаження ===== */
