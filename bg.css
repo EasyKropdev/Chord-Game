@@ -38,17 +38,15 @@ body::after {
     var(--grain);
   background-size: 12px 12px, 160px 160px;
 }
-/* телефон: фон м'яко переходить у колір статус-бару й панелі Safari, без смуг */
-@media (max-width: 700px) {
+/* PWA: короткий перехід лише біля статус-бару; у Safari крапки йдуть до самих країв */
+@media (max-width: 700px) and (display-mode: standalone) {
   body::after {
     background-image:
       linear-gradient(to bottom, transparent, var(--bg-page) 200px, transparent),
-      linear-gradient(to top, transparent, var(--bg-page) 200px, transparent),
       radial-gradient(var(--dot-color) 1px, transparent 1.6px),
       var(--grain);
-    background-size: 100% 340px, 100% 320px, 12px 12px, 160px 160px;
-    background-position: top left, bottom left, top left, top left;
-    background-repeat: no-repeat, no-repeat, repeat, repeat;
+    background-size: 100% 260px, 12px 12px, 160px 160px;
+    background-repeat: no-repeat, repeat, repeat;
   }
 }
 /* при відтягуванні екрана фіксований шар зсувається, тож крапки є й під ним */
