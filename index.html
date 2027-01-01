@@ -247,7 +247,7 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=7">
-  <link rel="stylesheet" href="bg.css?v=1">
+  <link rel="stylesheet" href="bg.css?v=2">
   <script src="nav.js?v=6"></script>
 </head>
 <body>
@@ -426,6 +426,24 @@
       setActive();
     });
     setActive(); // до першого кадру, щоб активна картка не підстрибувала
+  </script>
+  <script>
+    // ТИМЧАСОВО: діагностика PWA, прибрати після виправлення
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+      const info = document.createElement('div');
+      info.style.cssText = 'position:fixed;left:0;right:0;top:20%;z-index:30;padding:4px;text-align:center;font:12px monospace;background:#000;color:#fff;pointer-events:none';
+      document.body.append(probe, info);
+      const show = () => {
+        const s = getComputedStyle(probe);
+        info.textContent = `v4 · screen ${screen.height} · inner ${innerHeight} · doc ${document.documentElement.scrollHeight} · y ${Math.round(scrollY)} · safe ${parseInt(s.paddingTop)}/${parseInt(s.paddingBottom)}`;
+      };
+      show();
+      setTimeout(show, 1000);
+      addEventListener('scroll', show, { passive: true });
+      addEventListener('resize', show);
+    }
   </script>
 </body>
 </html>
