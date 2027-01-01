@@ -13,24 +13,25 @@
   --dot-color: rgba(62, 48, 150, .24);
   --dots: radial-gradient(circle, var(--dot-color) .75px, transparent 1.25px);
 }
-/* темніший фон, крім графа і Tonnetz */
-html[data-theme="dark"]:not(:has(body.page-explore:not(.is-circle))) { --bg-page: #0a0a0f; }
+/* темніший фон */
+html[data-theme="dark"] { --bg-page: #0a0a0f; }
 
 body { isolation: isolate; }
-body::after {
+/* рівний колір під усім: з ним зливаються краї, зони Safari і відтягування */
+html[data-theme] { background: var(--bg-page); }
+/* фіксовані шари (не рухаються з контентом), плавно згасають угорі й унизу */
+body::before, body::after {
   content: "";
   position: fixed;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 170px, #000 calc(100% - 190px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 170px, #000 calc(100% - 190px), transparent);
 }
-/* основний фон на html: колір + векторні крапки */
-html[data-theme] { background: var(--dots) 0 0 / 24px 24px var(--bg-page); }
-html[data-theme="light"] {
-  background: var(--dots) 0 0 / 24px 24px, linear-gradient(180deg, #e7e0fb 20%, #f5f6fa) #e7e0fb;
-}
+body::before { background: var(--dots) 0 0 / 24px 24px; }
 /* свічення поверх крапок */
 body::after {
-  inset: -150px;
   /* кожна пляма згасає до країв блоку, тому обрізів не видно */
   background:
     radial-gradient(ellipse 36% 28% at 38% 32%, var(--glow-1), transparent),
@@ -40,7 +41,6 @@ body::after {
   background-repeat: no-repeat;
   animation: glow-drift 18s ease-in-out infinite alternate;
 }
-html:has(body.page-explore:not(.is-circle)) { background-image: none !important; }
 /* body прозорий, щоб було видно фон html */
 html[data-theme] body { background: transparent; }
 /* висота карток за видимою областю, щоб все вміщалось без скролу */
@@ -54,6 +54,7 @@ html[data-theme] body { background: transparent; }
 }
 
 /* граф і Tonnetz без фону */
+body.page-explore:not(.is-circle)::before,
 body.page-explore:not(.is-circle)::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

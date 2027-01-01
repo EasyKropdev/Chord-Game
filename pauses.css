@@ -1,6 +1,6 @@
 /* Карусель режимів і гра «Паузи» на game.html. Токени — з theme.css */
 .modes-wrap { width: 100%; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.modes { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 14px; --fade-l: 0px; --fade-r: 0px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent); }
+.modes { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; --side: calc(50vw - min(50vw - 18px, 310px)); margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 14px; scroll-padding-inline: var(--side); }
 .modes::-webkit-scrollbar { display: none; }
 .modes .hero { flex: 0 0 calc(100% - 28px); scroll-snap-align: start; }
 .mode-nav { display: flex; justify-content: center; align-items: center; gap: 8px; }
@@ -43,7 +43,7 @@
   #menuScreen { padding-top: 0; }
   #menuScreen > .modes-wrap { align-self: flex-start; width: 980px; max-width: 100%; }
   /* усі режими поруч, вибір кліком */
-  .modes { gap: 16px; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .modes { gap: 16px; margin: 0; padding: 0; overflow: visible; }
   .modes .hero { flex: 1 1 0; min-width: 0; cursor: pointer; transition: transform .12s, box-shadow .2s; }
   .modes .hero[aria-pressed="true"] { box-shadow: var(--shadow-card), 0 0 0 3px var(--accent-ink); }
   .modes .hero:active { transform: scale(.98); }
