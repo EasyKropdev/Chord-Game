@@ -41,8 +41,8 @@
 
 @media (min-width: 900px) and (pointer: fine) {
   #menuScreen { padding-top: 0; }
-  #menuScreen > .modes-wrap { align-self: flex-start; width: 656px; max-width: 100%; }
-  /* обидва режими поруч, вибір кліком */
+  #menuScreen > .modes-wrap { align-self: flex-start; width: 980px; max-width: 100%; }
+  /* усі режими поруч, вибір кліком */
   .modes { gap: 16px; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .modes .hero { flex: 1 1 0; min-width: 0; cursor: pointer; transition: transform .12s, box-shadow .2s; }
   .modes .hero[aria-pressed="true"] { box-shadow: var(--shadow-card), 0 0 0 3px var(--accent-ink); }

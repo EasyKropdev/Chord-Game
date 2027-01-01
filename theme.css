@@ -42,27 +42,15 @@
 
 html {
   min-height: 100%;
-  background-color: var(--bg-top, var(--bg-page));
+  background: var(--bg-page);
 }
 
-html, body { overscroll-behavior-y: none; }
-
-/* подвійний селектор, щоб перекрити min-height у стилях сторінок */
-html body {
-  box-sizing: border-box;
-  min-height: 100dvh;
-  background-color: var(--bg-top, var(--bg-page));
-}
-
-/* iOS з домашнього екрана: dvh після переходу між сторінками може рахуватися меншим, 100vh стабільний */
-@media (display-mode: standalone) {
-  html body { min-height: 100vh; }
-}
-
-[data-theme="light"] { --bg-top: #e7e0fb; }
+/* фон html видно при відтягуванні екрана */
+html[data-theme="light"] { background: #e7e0fb; }
 
 [data-theme="light"] body {
-  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-page) 100%) no-repeat var(--bg-top);
+  background: linear-gradient(180deg, #e7e0fb 0%, #e7e0fb 20%, #f5f6fa 100%);
+  background-repeat: no-repeat;
 }
 
 /* ===== Нижній бар ===== */

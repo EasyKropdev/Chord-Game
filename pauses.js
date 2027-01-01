@@ -82,7 +82,8 @@
     const next = Math.round(modes.scrollLeft / maxScroll() * (dots.length - 1));
     if (next !== mode) setMode(next);
   }, { passive: true });
-  const scrollToMode = i => modes.scrollTo({ left: i ? maxScroll() : 0, behavior: 'smooth' });
+  const offsetOf = i => maxScroll() * i / (dots.length - 1);
+  const scrollToMode = i => modes.scrollTo({ left: offsetOf(i), behavior: 'smooth' });
   dots.forEach((d, i) => d.addEventListener('click', () => { setMode(i); scrollToMode(i); }));
 
   // вибір режиму кліком по плашці або клавіатурою
@@ -202,7 +203,8 @@
 
   renderPanel();
   let saved = 0;
-  try { saved = Number(localStorage.getItem('gr-game-mode')) === 1 ? 1 : 0; } catch (e) {}
+  try { saved = Number(localStorage.getItem('gr-game-mode')) || 0; } catch (e) {}
+  if (!dots[saved]) saved = 0;
   setMode(saved);
-  requestAnimationFrame(() => { modes.scrollLeft = saved ? maxScroll() : 0; });
+  requestAnimationFrame(() => { modes.scrollLeft = offsetOf(saved); });
 })();

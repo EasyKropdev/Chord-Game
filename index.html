@@ -90,7 +90,7 @@
     .card--play    { --tone: #c6a8fa; --accent: #5547d9; }
     .card--schemes { --tone: #ffc5a7; --accent: #dc531b; }
     .card--explore { --tone: #c2b174; --accent: #246b4b; }
-    .card--create  { --tone: #BA6859; --accent: #4f1c14; }
+    .card--create  { --tone: #C77462; --accent: #4f1c14; }
     .card.card--create { --card-ink: #120f17; }
 
     .eyebrow {
@@ -177,7 +177,7 @@
         transition: none;
       }
 
-      .indicators { display: flex; justify-content: center; }
+      .indicators { display: flex; justify-content: center; padding: 6px 24px; touch-action: none; user-select: none; -webkit-user-select: none; }
       .indicators button {
         width: 32px;
         height: 32px;
@@ -236,7 +236,8 @@
       *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="theme.css?v=6">
+  <link rel="stylesheet" href="theme.css?v=7">
+  <link rel="stylesheet" href="bg.css?v=1">
   <script src="nav.js?v=6"></script>
 </head>
 <body>
@@ -346,6 +347,35 @@
     addEventListener('resize', setActive);
     dots.forEach((dot, i) => dot.addEventListener('click', () => scrollToCard(cards[i])));
 
+    // Свайп по крапках гортає картки: 32px пальцем = одна картка
+    const indicators = document.querySelector('.indicators');
+    let drag = null, snapTimer;
+    indicators.addEventListener('pointerdown', e => {
+      clearTimeout(snapTimer);
+      drag = { x: e.clientX, left: menu.scrollLeft, moved: false };
+    });
+    indicators.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 6) return;
+        drag.moved = true;
+        indicators.setPointerCapture(e.pointerId);
+        menu.style.scrollSnapType = 'none';
+      }
+      menu.scrollLeft = drag.left + dx / 32 * (cards[1].offsetLeft - cards[0].offsetLeft);
+    });
+    function endDrag() {
+      if (drag?.moved) {
+        const center = menu.scrollLeft + menu.clientWidth / 2;
+        scrollToCard(cards.reduce((a, b) => Math.abs(centerOf(b) - center) < Math.abs(centerOf(a) - center) ? b : a));
+        snapTimer = setTimeout(() => menu.style.scrollSnapType = '', 400);
+      }
+      drag = null;
+    }
+    indicators.addEventListener('pointerup', endDrag);
+    indicators.addEventListener('pointercancel', endDrag);
+
     // Перехід із завантаженням
     cards.forEach(card => card.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -362,7 +392,6 @@
       timer = null;
       loader.classList.remove('is-visible');
       cards.forEach(card => card.classList.remove('is-pressed'));
-      window.scrollTo(0, 0);
       setActive();
     });
     setActive(); // до першого кадру, щоб активна картка не підстрибувала

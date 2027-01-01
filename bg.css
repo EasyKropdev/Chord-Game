@@ -1,0 +1,52 @@
+/* Живий зернистий фон. Підключається після всіх інших стилів сторінки */
+:root {
+  --glow-1: rgba(139, 92, 246, .26);
+  --glow-2: rgba(236, 72, 153, .12);
+  --glow-3: rgba(59, 130, 246, .17);
+  --dot-color: rgba(92, 78, 170, .28);
+}
+[data-theme="light"] {
+  --glow-1: rgba(139, 92, 246, .34);
+  --glow-2: rgba(236, 72, 153, .2);
+  --glow-3: rgba(59, 130, 246, .22);
+  --dot-color: rgba(62, 48, 150, .18);
+}
+/* темніший фон, крім графа і Tonnetz */
+html[data-theme="dark"]:not(:has(body.page-explore:not(.is-circle))) { --bg-page: #09090c; }
+
+body { isolation: isolate; }
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  inset: -25%;
+  /* кожна пляма згасає до країв блоку, тому обрізів не видно */
+  background:
+    radial-gradient(ellipse 36% 28% at 38% 32%, var(--glow-1), transparent),
+    radial-gradient(ellipse 36% 26% at 62% 48%, var(--glow-2), transparent),
+    radial-gradient(ellipse 40% 28% at 45% 69%, var(--glow-3), transparent);
+  animation: glow-drift 18s ease-in-out infinite alternate;
+}
+body::after {
+  inset: 0;
+  background-image:
+    radial-gradient(var(--dot-color) 1px, transparent 1.6px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+  background-size: 12px 12px, 160px 160px;
+}
+@keyframes glow-drift {
+  0%   { transform: translate3d(-9%, -6%, 0) scale(1); }
+  50%  { transform: translate3d(7%, 3%, 0) scale(1.14); }
+  100% { transform: translate3d(-3%, 9%, 0) scale(1); }
+}
+
+/* граф і Tonnetz без фону */
+body.page-explore:not(.is-circle)::before,
+body.page-explore:not(.is-circle)::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}

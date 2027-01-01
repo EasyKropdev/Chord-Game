@@ -179,7 +179,9 @@
   </style>
   <link rel="stylesheet" href="theme.css?v=5">
   <link rel="stylesheet" href="pages.css?v=7">
-  <link rel="stylesheet" href="pauses.css?v=8">
+  <link rel="stylesheet" href="pauses.css?v=9">
+  <link rel="stylesheet" href="tonic.css?v=1">
+  <link rel="stylesheet" href="bg.css?v=1">
   <script src="nav.js?v=6"></script>
 </head>
 <body class="page-play">
@@ -203,12 +205,18 @@
           <h1>Паузи</h1>
           <p class="muted">Порахуй тишу до сигналу</p>
         </div>
+        <div class="hero">
+          <p class="eyebrow">Режим 03</p>
+          <h1>Тоніка</h1>
+          <p class="muted">Зіграй тоніку акорду за 5 секунд</p>
+        </div>
       </div>
       <div class="mode-nav">
       <button type="button" class="mode-arrow" data-step="-1" aria-label="Попередній режим">‹</button>
       <div class="mode-dots">
         <button type="button" aria-label="5 сердечок"></button>
         <button type="button" aria-label="Паузи"></button>
+        <button type="button" aria-label="Тоніка"></button>
       </div>
       <button type="button" class="mode-arrow" data-step="1" aria-label="Наступний режим">›</button>
       </div>
@@ -231,6 +239,28 @@
       <button id="pauseAgain" class="primary">Стоп</button>
       <button id="pauseBack">Назад</button>
     </div>
+  </main>
+
+  <main id="tonicScreen" class="hidden animate-pop-in">
+    <div id="tonicHearts" class="row"></div>
+    <div id="tonicPlay">
+      <div class="box">
+        <p id="tonicProgress" class="muted"></p>
+        <div id="tonicName"></div>
+        <div id="tonicDiagram"></div>
+        <div id="tonicTimer">5</div>
+        <p id="tonicStatus" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="tonicEnd" class="hidden">
+      <div class="box">
+        <h1 id="tonicTitle"></h1>
+        <p id="tonicScore" class="muted"></p>
+        <p id="tonicTask"></p>
+      </div>
+      <div class="stack"><button id="tonicAgain" class="primary">Грати знову</button></div>
+    </div>
+    <div class="stack"><button id="tonicStop">Стоп</button></div>
   </main>
 
   <main id="settingsScreen" class="hidden animate-pop-in">
@@ -575,6 +605,7 @@
 
     startGameBtn.addEventListener('click', () => {
       if (window.PauseGame?.active()) return window.PauseGame.start();
+      if (window.TonicGame?.active()) return window.TonicGame.start();
       if (selectedChordIds.size === 0) {
         settingsError.classList.remove('hidden');
         soundCrack();
@@ -863,6 +894,7 @@
     renderSettings();
     renderHearts();
   </script>
-  <script src="pauses.js?v=4"></script>
+  <script src="pauses.js?v=5"></script>
+  <script src="tonic.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+/* Гра «Тоніка» на game.html. Токени — з theme.css */
+#tonicPlay, #tonicEnd { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#tonicName { font-family: var(--font-display); font-size: 2rem; font-weight: 700; min-height: 1.2em; }
+#tonicDiagram { background: #fff; border-radius: var(--radius-control); padding: 6px; line-height: 0; }
+#tonicDiagram:empty { display: none; }
+#tonicTimer { font-size: 3.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+#tonicStatus { min-height: 1.4em; font-weight: 650; }
