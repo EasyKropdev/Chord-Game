@@ -1,5 +1,6 @@
 /* Живий зернистий фон. Підключається після всіх інших стилів сторінки */
 :root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
   --glow-1: rgba(139, 92, 246, .26);
   --glow-2: rgba(236, 72, 153, .12);
   --glow-3: rgba(59, 130, 246, .17);
@@ -34,8 +35,21 @@ body::after {
   inset: -50px 0;
   background-image:
     radial-gradient(var(--dot-color) 1px, transparent 1.6px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+    var(--grain);
   background-size: 12px 12px, 160px 160px;
+}
+/* телефон: фон м'яко переходить у колір статус-бару й панелі Safari, без смуг */
+@media (max-width: 700px) {
+  body::after {
+    background-image:
+      linear-gradient(to bottom, var(--bg-page) 50px, transparent),
+      linear-gradient(to top, var(--bg-page) 50px, transparent),
+      radial-gradient(var(--dot-color) 1px, transparent 1.6px),
+      var(--grain);
+    background-size: 100% 190px, 100% 170px, 12px 12px, 160px 160px;
+    background-position: top left, bottom left, top left, top left;
+    background-repeat: no-repeat, no-repeat, repeat, repeat;
+  }
 }
 @keyframes glow-drift {
   0%   { transform: translate3d(-9%, -6%, 0) scale(1); }
