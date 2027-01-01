@@ -51,6 +51,16 @@ body::after {
     background-repeat: no-repeat, no-repeat, repeat, repeat;
   }
 }
+/* при відтягуванні екрана фіксований шар зсувається, тож крапки є й під ним */
+@media (max-width: 700px) {
+  html[data-theme] {
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1.6px), var(--grain);
+    background-size: 12px 12px, 160px 160px;
+  }
+  /* головна не гортається, тому й не пружинить */
+  html:has(.menu), html:has(.menu) body { overscroll-behavior-y: none; }
+}
+html:has(body.page-explore:not(.is-circle)) { background-image: none !important; }
 @keyframes glow-drift {
   0%   { transform: translate3d(-9%, -6%, 0) scale(1); }
   50%  { transform: translate3d(7%, 3%, 0) scale(1.14); }
