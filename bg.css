@@ -25,7 +25,7 @@ body::before, body::after {
 }
 /* основний фон: колір + векторні крапки на весь екран */
 body::before {
-  inset: 0;
+  inset: -300px 0; /* запас для відтягування */
   background: var(--dots) 0 0 / 24px 24px var(--bg-page);
 }
 /* у світлій темі крізь крапки видно градієнт body */
@@ -50,11 +50,8 @@ body::after {
   }
 }
 html:has(body.page-explore:not(.is-circle)) { background-image: none !important; }
-/* головна на телефоні: без вертикального скролу */
-@media (max-width: 700px) and (orientation: portrait) {
-  html:has(.menu), html:has(.menu) body { overflow: hidden; overscroll-behavior: none; }
-  html:has(.menu) body { touch-action: pan-x pinch-zoom; }
-}
+/* body прозорий: під час відтягування видно крапки на html */
+html[data-theme] body { background-color: transparent; }
 /* висота карток за видимою областю, щоб все вміщалось без скролу */
 @media (max-width: 700px) and (orientation: portrait) and (display-mode: browser) {
   html:has(.menu) { --card-h: clamp(300px, calc(100svh - 290px), 455px); }
