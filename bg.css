@@ -14,25 +14,23 @@
   --dots: radial-gradient(circle, var(--dot-color) .75px, transparent 1.25px);
 }
 /* темніший фон, крім графа і Tonnetz */
-html[data-theme="dark"]:not(:has(body.page-explore:not(.is-circle))) { --bg-page: #09090c; }
+html[data-theme="dark"]:not(:has(body.page-explore:not(.is-circle))) { --bg-page: #0a0a0f; }
 
 body { isolation: isolate; }
-body::before, body::after {
+body::after {
   content: "";
   position: fixed;
   z-index: -1;
   pointer-events: none;
 }
-/* основний фон: колір + векторні крапки на весь екран */
-body::before {
-  inset: -300px 0; /* запас для відтягування */
-  background: var(--dots) 0 0 / 24px 24px var(--bg-page);
+/* основний фон на html: колір + векторні крапки */
+html[data-theme] { background: var(--dots) 0 0 / 24px 24px var(--bg-page); }
+html[data-theme="light"] {
+  background: var(--dots) 0 0 / 24px 24px, linear-gradient(180deg, #e7e0fb 20%, #f5f6fa) #e7e0fb;
 }
-/* у світлій темі крізь крапки видно градієнт body */
-[data-theme="light"] body::before { background-color: transparent; }
 /* свічення поверх крапок */
 body::after {
-  inset: 0;
+  inset: -150px;
   /* кожна пляма згасає до країв блоку, тому обрізів не видно */
   background:
     radial-gradient(ellipse 36% 28% at 38% 32%, var(--glow-1), transparent),
@@ -42,16 +40,9 @@ body::after {
   background-repeat: no-repeat;
   animation: glow-drift 18s ease-in-out infinite alternate;
 }
-/* при відтягуванні екрана фіксований шар зсувається, тож крапки є й під ним */
-@media (max-width: 700px) {
-  html[data-theme] {
-    background-image: var(--dots);
-    background-size: 24px 24px;
-  }
-}
 html:has(body.page-explore:not(.is-circle)) { background-image: none !important; }
-/* body прозорий: під час відтягування видно крапки на html */
-html[data-theme] body { background-color: transparent; }
+/* body прозорий, щоб було видно фон html */
+html[data-theme] body { background: transparent; }
 /* висота карток за видимою областю, щоб все вміщалось без скролу */
 @media (max-width: 700px) and (orientation: portrait) and (display-mode: browser) {
   html:has(.menu) { --card-h: clamp(300px, calc(100svh - 290px), 455px); }
@@ -63,7 +54,6 @@ html[data-theme] body { background-color: transparent; }
 }
 
 /* граф і Tonnetz без фону */
-body.page-explore:not(.is-circle)::before,
 body.page-explore:not(.is-circle)::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
