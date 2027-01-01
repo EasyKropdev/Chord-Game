@@ -247,7 +247,7 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=7">
-  <link rel="stylesheet" href="bg.css?v=2">
+  <link rel="stylesheet" href="bg.css?v=3">
   <script src="nav.js?v=6"></script>
 </head>
 <body>
@@ -437,7 +437,11 @@
       document.body.append(probe, info);
       const show = () => {
         const s = getComputedStyle(probe);
-        info.textContent = `v4 · screen ${screen.height} · inner ${innerHeight} · doc ${document.documentElement.scrollHeight} · y ${Math.round(scrollY)} · safe ${parseInt(s.paddingTop)}/${parseInt(s.paddingBottom)}`;
+        // бар на тому ж місці екрана, навіть коли iOS занижує висоту вікна
+        const gap = parseInt(s.paddingTop) > 0 && innerHeight > innerWidth
+          ? Math.min(80, Math.max(0, screen.height - innerHeight)) : 0;
+        document.documentElement.style.setProperty('--nav-bottom', `calc(max(8px, env(safe-area-inset-bottom, 0px)) - ${gap}px)`);
+        info.textContent = `v5 · screen ${screen.height} · inner ${innerHeight} · doc ${document.documentElement.scrollHeight} · y ${Math.round(scrollY)} · safe ${parseInt(s.paddingTop)}/${parseInt(s.paddingBottom)}`;
       };
       show();
       setTimeout(show, 1000);
