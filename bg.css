@@ -23,7 +23,7 @@ body::before, body::after {
   pointer-events: none;
 }
 body::before {
-  inset: calc(-25% - 50px) -25%;
+  inset: calc(-25% - 200px) -25%;
   /* кожна пляма згасає до країв блоку, тому обрізів не видно */
   background:
     radial-gradient(ellipse 36% 28% at 38% 32%, var(--glow-1), transparent),
@@ -32,7 +32,7 @@ body::before {
   animation: glow-drift 18s ease-in-out infinite alternate;
 }
 body::after {
-  inset: -50px 0;
+  inset: -200px 0;
   background-image:
     radial-gradient(var(--dot-color) 1px, transparent 1.6px),
     var(--grain);
@@ -42,11 +42,11 @@ body::after {
 @media (max-width: 700px) {
   body::after {
     background-image:
-      linear-gradient(to bottom, var(--bg-page) 50px, transparent),
-      linear-gradient(to top, var(--bg-page) 50px, transparent),
+      linear-gradient(to bottom, transparent, var(--bg-page) 200px, transparent),
+      linear-gradient(to top, transparent, var(--bg-page) 200px, transparent),
       radial-gradient(var(--dot-color) 1px, transparent 1.6px),
       var(--grain);
-    background-size: 100% 190px, 100% 170px, 12px 12px, 160px 160px;
+    background-size: 100% 340px, 100% 320px, 12px 12px, 160px 160px;
     background-position: top left, bottom left, top left, top left;
     background-repeat: no-repeat, no-repeat, repeat, repeat;
   }
@@ -57,8 +57,6 @@ body::after {
     background-image: radial-gradient(var(--dot-color) 1px, transparent 1.6px), var(--grain);
     background-size: 12px 12px, 160px 160px;
   }
-  /* головна не гортається, тому й не пружинить */
-  html:has(.menu), html:has(.menu) body { overscroll-behavior-y: none; }
 }
 html:has(body.page-explore:not(.is-circle)) { background-image: none !important; }
 @keyframes glow-drift {
