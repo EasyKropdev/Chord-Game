@@ -112,6 +112,15 @@
   // id: назва акорду, «@1» — варіант на один палець
   function info(id) {
     const [chord, one] = id.split('@');
+    // власна аплікатура з «Пошуку»: «назва@=лади|стрій|опис»
+    if (one?.startsWith('=')) {
+      const [list, open, title] = one.slice(1).split('|');
+      const frets = list.split('.').map(f => f === 'x' ? -1 : +f);
+      const strings = open.split(' ');
+      const sound = frets.map((f, s) => f < 0 ? null : midi(strings[s]) + f).filter(m => m !== null).sort((a, b) => a - b);
+      const notes = [...new Set(sound.map(m => ROOTS[m % 12]))];
+      return { chord, title, notes, shape: { frets, strings, fingers: fingering(frets) || frets.map(() => 0) } };
+    }
     const [, rootName, suffix] = chord.match(/^([A-G][♯♭]?)(.*)$/);
     const type = TYPES.find(t => t.suffix === suffix);
     const root = ROOTS.indexOf(rootName);
@@ -134,24 +143,26 @@
     return { chord, title, notes, shape };
   }
 
-  function diagram(id, { frets, fingers }) {
+  function diagram(id, { frets, fingers, strings = tuning.notes }) {
     const held = frets.filter(f => f > 0);
     const base = Math.max(0, ...held) <= 4 ? 1 : Math.min(...held);
+    const rows = Math.max(4, Math.max(0, ...held) - base + 1);
+    const end = 30 + rows * 26;
     const x = s => 30 + s * 18, y = f => 30 + (f - base + .5) * 26;
-    let svg = `<svg viewBox="0 0 132 152" fill="currentColor" stroke="currentColor" role="img" aria-label="Схема акорду ${id}: ${frets.map(f => f < 0 ? 'x' : f).join(' ')}">`;
+    let svg = `<svg viewBox="9 0 132 ${end + 18}" fill="currentColor" stroke="currentColor" role="img" aria-label="Схема акорду ${id}: ${frets.map(f => f < 0 ? 'x' : f).join(' ')}">`;
     svg += base === 1 ? '<rect x="29" y="27" width="92" height="4" stroke="none"/>'
-      : `<text x="18" y="47" font-size="10" text-anchor="end" stroke="none">${base}</text><path d="M30 30H120"/>`;
-    for (let f = 1; f <= 4; f++) svg += `<path d="M30 ${30 + f * 26}H120" opacity=".2"/>`;
+      : `<text x="20" y="47" font-size="10" text-anchor="end" stroke="none">${base}</text><path d="M30 30H120"/>`;
+    for (let f = 1; f <= rows; f++) svg += `<path d="M30 ${30 + f * 26}H120" opacity=".2"/>`;
     const barred = fingers.map((f, s) => f === 1 ? s : -1).filter(s => s >= 0);
     if (barred.length > 1) {
       svg += `<rect x="${x(barred[0]) - 8}" y="${y(frets[barred[0]]) - 8}" width="${x(barred.at(-1)) - x(barred[0]) + 16}" height="16" rx="8" stroke="none" opacity=".35"/>`;
     }
     frets.forEach((f, s) => {
-      svg += `<path d="M${x(s)} 30V134" opacity=".35"/>`;
-      svg += `<text x="${x(s)}" y="148" font-size="9" text-anchor="middle" stroke="none" opacity=".6">${tuning.notes[s].replace(/\d/, '')}</text>`;
+      svg += `<path d="M${x(s)} 30V${end}" opacity=".35"/>`;
+      svg += `<text x="${x(s)}" y="${end + 14}" font-size="9" text-anchor="middle" stroke="none" opacity=".6">${strings[s].replace(/\d/, '')}</text>`;
       if (f < 0) svg += `<path d="M${x(s) - 4} 13l8 8m0-8l-8 8" stroke-width="1.6"/>`;
       else if (f === 0) svg += `<circle cx="${x(s)}" cy="17" r="4" fill="none" stroke-width="1.6"/>`;
-      else svg += `<circle cx="${x(s)}" cy="${y(f)}" r="8" stroke="none"/><text x="${x(s)}" y="${y(f) + 3.5}" font-size="10" font-weight="700" text-anchor="middle" stroke="none" style="fill:var(--bg-surface)">${fingers[s]}</text>`;
+      else svg += `<circle cx="${x(s)}" cy="${y(f)}" r="8" stroke="none"/><text x="${x(s)}" y="${y(f) + 3.5}" font-size="10" font-weight="700" text-anchor="middle" stroke="none" style="fill:var(--bg-surface)">${fingers[s] || ''}</text>`;
     });
     return svg + '</svg>';
   }
@@ -166,7 +177,7 @@
 
   // ids поточної добірки
   function library() {
-    if (filter !== 'one') return [...LETTERS].map(l => l + TYPES[filter].suffix);
+    if (filter !== 'one') return ROOTS.map(r => r + TYPES[filter].suffix); // усі 12 нот, з дієзами й бемолями
     const open = tuning.notes.map(midi);
     return TYPES.flatMap(t => ROOTS.filter((r, i) => oneFinger(open, i, t.steps)).map(r => r + t.suffix + '@1'));
   }
@@ -177,7 +188,7 @@
       return;
     }
     const ids = library();
-    const what = filter === 'one' ? 'акорди, які можна взяти одним пальцем,' : `акорди «${TYPES[filter].label.toLowerCase()}» від нот C–B`;
+    const what = filter === 'one' ? 'акорди, які можна взяти одним пальцем,' : `акорди «${TYPES[filter].label.toLowerCase()}» від усіх 12 нот, з дієзами й бемолями,`;
     const filters = [['one', '1 палець'], ...TYPES.map((t, i) => [String(i), t.label])];
     panel.innerHTML = `
       <section class="hero">
@@ -217,9 +228,9 @@
     }
   }
 
-  function how({ frets, fingers }) {
-    const name = s => `${6 - s} (${tuning.notes[s].replace(/\d/, '')})`;
-    const lines = frets.map((f, s) => f > 0 ? `<li>Струна ${name(s)}: ${f} лад, палець ${fingers[s]}</li>` : '').join('');
+  function how({ frets, fingers, strings = tuning.notes }) {
+    const name = s => `${6 - s} (${strings[s].replace(/\d/, '')})`;
+    const lines = frets.map((f, s) => f > 0 ? `<li>Струна ${name(s)}: ${f} лад${fingers[s] ? `, палець ${fingers[s]}` : ''}</li>` : '').join('');
     const list = test => frets.map((f, s) => test(f) ? name(s) : '').filter(Boolean).join(', ');
     const open = list(f => f === 0), mute = list(f => f < 0);
     return `<ul class="chord-how">${lines}${open ? `<li>Відкриті струни: ${open}</li>` : ''}${mute ? `<li>Не грати: ${mute}</li>` : ''}</ul>`;
@@ -228,8 +239,8 @@
   function openChord(id, remove = () => setPicked(id, false)) {
     removeOpened = remove;
     const { chord, title, notes, shape } = info(id);
-    const body = !tuning ? '<p>Спочатку обери стрій.</p><button type="button" data-go-tunings>Обрати стрій</button>'
-      : shape ? diagram(chord, shape) + how(shape)
+    const body = shape ? diagram(chord, shape) + how(shape)
+      : !tuning ? '<p>Спочатку обери стрій.</p><button type="button" data-go-tunings>Обрати стрій</button>'
       : '<p>У цьому строї немає зручної позиції.</p>';
     dialog.setAttribute('aria-label', 'Акорд ' + chord);
     dialog.innerHTML = `<div><h2>${chord}</h2><p>${title} · ${notes.join(' · ')}</p>${body}<div class="chord-actions"><button type="button" data-remove>Прибрати</button><button type="button" data-close>Закрити</button></div></div>`;
@@ -273,7 +284,7 @@
   });
 
   // для плашок з частинами пісні
-  window.grChords = { list: () => [...picked], open: openChord };
+  window.grChords = { list: () => [...picked], open: openChord, add: id => setPicked(id, true) };
 
   addEventListener('gr-tuning', e => { tuning = e.detail; render(); renderSaved(); });
   render();

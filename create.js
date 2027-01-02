@@ -21,7 +21,7 @@
   function detect(buf, rate) {
     let power = 0;
     for (const v of buf) power += v * v;
-    if (Math.sqrt(power / buf.length) < 0.006) return 0;
+    if (Math.sqrt(power / buf.length) < 0.0015) return 0; // тонкі струни тихі
     const max = Math.floor(rate / 55), size = buf.length - max;
     const d = new Float32Array(max);
     let sum = 0;
@@ -32,8 +32,13 @@
       sum += diff;
       d[t] = sum ? diff * t / sum : 1;
     }
-    for (let t = Math.floor(rate / 500); t < max - 1; t++) {
-      if (d[t] > 0.14) continue;
+    const min = Math.floor(rate / 500);
+    let floor = 1;
+    for (let t = min; t < max - 1; t++) floor = Math.min(floor, d[t]);
+    if (floor > 0.25) return 0; // шум, а не нота
+    const limit = Math.max(0.14, floor + 0.08);
+    for (let t = min; t < max - 1; t++) {
+      if (d[t] > limit) continue;
       while (t < max - 2 && d[t + 1] < d[t]) t++;
       const a = d[t - 1], b = d[t], c = d[t + 1];
       return rate / (t + ((a - c) / (2 * (a - 2 * b + c)) || 0));
@@ -95,7 +100,11 @@
     s.ctx.resume();
     const analyser = s.ctx.createAnalyser();
     analyser.fftSize = 4096;
-    s.ctx.createMediaStreamSource(s.stream).connect(analyser);
+    // зрізаємо шипіння, щоб тихі 1–2 струни не губились у ньому
+    const lowpass = s.ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 1000;
+    s.ctx.createMediaStreamSource(s.stream).connect(lowpass).connect(analyser);
     const buf = new Float32Array(analyser.fftSize);
     hint.textContent = 'Зіграй одну струну';
 
@@ -168,7 +177,7 @@
   // режими перемикаються з меню нижнього бара (nav.js)
   function show(view) {
     if (view !== 'tunings') stop();
-    const panel = view === 'tunings' || view === 'chords' ? view : 'main';
+    const panel = ['tunings', 'chords', 'search'].includes(view) ? view : 'main';
     document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== panel);
     scrollTo(0, 0);
   }

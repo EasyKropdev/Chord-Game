@@ -23,7 +23,10 @@
   try { collapsed = localStorage.getItem('gr-tab-collapsed') === '1'; } catch (e) {}
 
   let folded = opt.folded; // уся секція згорнута в одну плашку
-  const head = () => `<h2><button type="button" class="tab-head" data-act="fold" aria-expanded="${!folded}">${esc(opt.title)}</button></h2>`;
+  let audio = null, timer = 0; // поки грає мелодія
+  const hasNotes = () => cols.some(col => col !== '|' && col.some(Boolean));
+  const playButton = () => tuning ? `<button type="button" class="tab-play" data-act="play" aria-label="${audio ? 'Зупинити' : 'Прослухати'}" title="${audio ? 'Зупинити' : 'Прослухати'}" ${audio || hasNotes() ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${audio ? 'M7 7h10v10H7z' : 'M8 5l11 7-11 7z'}"/></svg></button>` : '';
+  const head = () => `<h2><button type="button" class="tab-head" data-act="fold" aria-expanded="${!folded}">${esc(opt.title)}</button>${playButton()}</h2>`;
 
   const midi = note => {
     const [, letter, sign, octave] = note.match(/^([A-G])([♯♭]?)(\d)$/);
@@ -115,6 +118,61 @@
     }
   }
 
+  function stop() {
+    if (!audio) return;
+    clearTimeout(timer);
+    audio.close();
+    audio = null;
+    render();
+  }
+
+  function play() {
+    if (audio) return stop();
+    // створюється прямо з натискання, інакше iOS не дасть звуку
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    audio = ctx;
+    const steps = cols.filter(col => col !== '|');
+    while (steps.length && !steps.at(-1).some(Boolean)) steps.pop();
+    const STEP = .28;
+    steps.forEach((col, i) => col.forEach((value, s) => {
+      if (!value) return;
+      const muted = value === 'x';
+      const sign = value.slice(-1);
+      const pitch = midi(tuning.notes[s]) + (parseInt(value, 10) || 0);
+      const freq = 440 * 2 ** ((pitch - 69) / 12);
+      const start = ctx.currentTime + .05 + i * STEP;
+      const length = muted ? .07 : 1.2;
+      const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+      osc.type = muted ? 'square' : 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      // бенд і слайди — плавна зміна висоти
+      const shift = { b: 2, '/': 2, '\\': -2 }[sign];
+      if (shift) {
+        osc.frequency.setValueAtTime(freq, start + .08);
+        osc.frequency.linearRampToValueAtTime(freq * 2 ** (shift / 12), start + STEP);
+      }
+      if (sign === '~') {
+        const lfo = ctx.createOscillator(), depth = ctx.createGain();
+        lfo.frequency.value = 6;
+        depth.gain.value = freq * .012;
+        lfo.connect(depth).connect(osc.frequency);
+        lfo.start(start);
+        lfo.stop(start + length);
+      }
+      filter.type = 'lowpass';
+      filter.frequency.value = muted ? 600 : 2000;
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.linearRampToValueAtTime(muted ? .08 : .16, start + .01);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+      osc.connect(filter).connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + length);
+    }));
+    timer = setTimeout(stop, (steps.length * STEP + 1.2) * 1000);
+    render();
+  }
+
   function save() {
     opt.store(cols);
     render();
@@ -143,6 +201,7 @@
   }
 
   const actions = {
+    play,
     fold: () => {
       folded = !folded;
       opt.setFolded(folded);
@@ -214,6 +273,11 @@
     else return;
     e.preventDefault();
   });
+
+  // не граємо, коли пішли з меню чи згорнули застосунок
+  addEventListener('gr-view', stop);
+  addEventListener('pagehide', stop);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
   views.add({ root, render });
   render();

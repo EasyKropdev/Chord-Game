@@ -47,6 +47,7 @@
         <button type="button" class="option" data-view="tabs">Таби</button>` : page === 'create' ? `
         <button type="button" class="option" data-view="main">Майстерня</button>
         <button type="button" class="option" data-view="chords">Акорди</button>
+        <button type="button" class="option" data-view="search">Пошук</button>
         <button type="button" class="option" data-view="tunings">Строї</button>` : `
         <p>Опції з'являться згодом</p>`}
       </div>`;

@@ -51,7 +51,7 @@
     draw(item, part);
   }
 
-  const chordName = id => esc(id.replace('@1', ' ·1'));
+  const chordName = id => esc(id.replace('@1', ' ·1').split('@')[0]);
   const chips = (ids, attr) => `<ul class="saved-chords">${ids.map((id, i) => `<li><button type="button" ${attr}="${i}"><b>${chordName(id)}</b></button></li>`).join('')}</ul>`;
 
   function draw(item, part, picking = false, removing = false) {
