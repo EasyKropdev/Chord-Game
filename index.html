@@ -83,8 +83,11 @@
       box-shadow: var(--shadow-card);
       text-decoration: none;
       transform: translateY(var(--y, 0px)) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--k, 1));
-      /* натискання — окрема властивість scale, щоб не заважати анімації свайпу */
-      transition: transform .3s cubic-bezier(.22, .8, .28, 1), scale .45s cubic-bezier(.25, .8, .25, 1), background-color .2s, --rx .45s cubic-bezier(.25, .8, .25, 1), --ry .45s cubic-bezier(.25, .8, .25, 1);
+      /* натискання анімує скрипт (scale, --rx, --ry), тож CSS-переходів для нього немає */
+      transition: transform .3s cubic-bezier(.22, .8, .28, 1), background-color .2s;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
       scroll-snap-align: center;
     }
 
@@ -149,10 +152,8 @@
       text-align: center;
     }
 
-    .card:active, .card.is-pressed { scale: .97; transition-duration: .3s, .25s, .2s, .25s, .25s; }
     /* нахил у точці дотику */
-    @property --rx { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-    @property --ry { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    .card { --rx: 0deg; --ry: 0deg; }
 
     @media (min-width: 701px) and (hover: hover) {
       .card:hover, .card:focus-visible { --y: -8px; }
@@ -178,14 +179,12 @@
         --y: calc(var(--p, 0) * -10px);
         --k: calc(.94 + var(--p, 0) * .06);
         opacity: calc(.7 + var(--p, 0) * .3);
-        transition: scale .45s cubic-bezier(.25, .8, .25, 1), --rx .45s cubic-bezier(.25, .8, .25, 1), --ry .45s cubic-bezier(.25, .8, .25, 1);
+        transition: none;
         /* окремий GPU-шар: без смужок-артефактів під час масштабування */
         will-change: transform, opacity;
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
       }
-
-      .card:active, .card.is-pressed { transition-duration: .25s; }
 
       .indicators { display: flex; justify-content: center; padding: 6px 24px; touch-action: none; user-select: none; -webkit-user-select: none; }
       .indicators button {
@@ -225,9 +224,9 @@
       background: var(--bg-page);
       opacity: 0;
       visibility: hidden;
-      transition: opacity .12s ease, visibility .12s;
+      transition: opacity .25s ease, visibility .25s;
     }
-    .loader.is-visible { opacity: 1; visibility: visible; transition-delay: .25s; }
+    .loader.is-visible { opacity: 1; visibility: visible; transition-delay: .35s; }
     .loader-row { display: flex; gap: 14px; }
     .loader-row span {
       width: 46px;
@@ -413,31 +412,63 @@
     indicators.addEventListener('pointerup', endDrag);
     indicators.addEventListener('pointercancel', endDrag);
 
-    // iOS вмикає :active лише коли є обробник дотику
-    menu.addEventListener('touchstart', () => {}, { passive: true });
-
     // Картка провалюється під пальцем, протилежний край підіймається
     const TILT = 8; // градуси
+    // пружина без ривка: рух плавно розганяється й плавно зупиняється
+    const SPEED = 16; // менше — м'якше
+    const resets = [];
     cards.forEach(card => {
-      let downAt = 0, timer = 0;
+      // [натиск 0..1, нахил X, нахил Y]
+      const now = [0, 0, 0], speed = [0, 0, 0], to = [0, 0, 0];
+      let frame = 0, last = 0, downAt = 0, hold = 0;
+      const draw = () => {
+        card.style.scale = (1 - now[0] * .03).toFixed(4);
+        card.style.setProperty('--rx', `${now[1].toFixed(3)}deg`);
+        card.style.setProperty('--ry', `${now[2].toFixed(3)}deg`);
+      };
+      const tick = time => {
+        const dt = Math.min(.032, Math.max(0, time - last) / 1000);
+        last = time;
+        let moving = false;
+        now.forEach((value, i) => {
+          speed[i] += (SPEED * SPEED * (to[i] - value) - 2 * SPEED * speed[i]) * dt;
+          now[i] += speed[i] * dt;
+          if (Math.abs(to[i] - now[i]) > .001 || Math.abs(speed[i]) > .01) moving = true;
+          else { now[i] = to[i]; speed[i] = 0; }
+        });
+        draw();
+        frame = moving ? requestAnimationFrame(tick) : 0;
+      };
+      const go = (...target) => {
+        to.splice(0, 3, ...target);
+        if (frame) return;
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      };
       const release = () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          card.style.removeProperty('--rx');
-          card.style.removeProperty('--ry');
-        }, Math.max(0, 180 - (performance.now() - downAt)));
+        clearTimeout(hold);
+        // короткий дотик теж встигає продавити картку
+        hold = setTimeout(() => {
+          if (!card.classList.contains('is-pressed')) go(0, 0, 0);
+        }, Math.max(0, 220 - (performance.now() - downAt)));
       };
       card.addEventListener('pointerdown', e => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (calm.matches) return;
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width * 2 - 1;
         const y = (e.clientY - r.top) / r.height * 2 - 1;
-        clearTimeout(timer);
+        clearTimeout(hold);
         downAt = performance.now();
-        card.style.setProperty('--rx', `${(-y * TILT).toFixed(2)}deg`);
-        card.style.setProperty('--ry', `${(x * TILT).toFixed(2)}deg`);
+        go(1, -y * TILT, x * TILT);
       });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => card.addEventListener(type, release));
+      resets.push(() => {
+        cancelAnimationFrame(frame);
+        clearTimeout(hold);
+        frame = 0;
+        now.fill(0); speed.fill(0); to.fill(0);
+        draw();
+      });
     });
 
     // Перехід із завантаженням
@@ -456,6 +487,7 @@
       timer = null;
       loader.classList.remove('is-visible');
       cards.forEach(card => card.classList.remove('is-pressed'));
+      resets.forEach(reset => reset());
       setActive();
     });
     setActive(); // до першого кадру, щоб активна картка не підстрибувала

@@ -32,3 +32,18 @@
 .part-picker { margin-top: 8px; }
 
 @media (prefers-reduced-motion: reduce) { .song-dot::after { transition: none; } }
+
+/* кнопки на плашках: злегка квадратні, в тон заокругленню плашок */
+.page-create .tab-editor button:not(.tab-cell, .tab-barline, .tab-head),
+.page-create .song-part .part-remove,
+.page-create .chords button,
+.page-create .chord-card button,
+.page-create .chord-dialog button,
+.page-create .tunings .tune-btn,
+.page-create .tunings .strings button { border-radius: var(--radius-control); }
+
+/* «+» і «−» намальовані лініями, тому стоять точно по центру */
+.page-create .chord-tool:is([data-plus], [data-minus]),
+.page-create .part-remove { --line: linear-gradient(currentColor, currentColor); font-size: 0 !important; background-repeat: no-repeat; background-position: center; }
+.page-create .chord-tool[data-plus] { background-image: var(--line), var(--line); background-size: 14px 2px, 2px 14px; }
+.page-create .chord-tool[data-minus], .page-create .part-remove { background-image: var(--line); background-size: 14px 2px; }
