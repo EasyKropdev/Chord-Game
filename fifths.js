@@ -22,6 +22,25 @@ const Fifths = (() => {
     ]
   };
 
+  // [назва, ступені, характер]
+  const CADENCES = {
+    major: [
+      ['Автентична', 'V7 I', 'впевнена крапка'], ['Повна', 'IV V I', 'класичний фінал'],
+      ['Плагальна', 'IV I', 'м’яке «амінь»'], ['Мінорна плагальна', 'iv I', 'ностальгія'],
+      ['Половинна', 'I ii V', 'кома: чекає продовження'], ['Перервана', 'V7 vi', 'несподіваний поворот'],
+      ['Джазова', 'ii7 V7 Imaj7', 'плавна й тепла'], ['Із затримкою', 'V7sus4 V7 I', 'напруга, потім спокій'],
+      ['Міксолідійська', '♭VII I', 'рок-фінал'], ['Героїчна', '♭VI ♭VII I', 'переможний підйом']
+    ],
+    minor: [
+      ['Автентична', 'V7 i', 'драматична крапка'], ['Повна', 'iv V i', 'класичний фінал'],
+      ['Плагальна', 'iv i', 'тихе завершення'], ['Пікардійська', 'iv V I', 'світло в кінці: мажорна тоніка'],
+      ['Половинна', 'i iv V', 'кома: чекає продовження'], ['Перервана', 'V7 VI', 'несподіваний поворот'],
+      ['Джазова', 'iiø7 V7 i7', 'темна й плавна'], ['Еолійська', 'VI VII i', 'епічний підйом'],
+      ['Неаполітанська', '♭II V7 i', 'іспанський колорит'], ['Модальна', 'v i', 'стримана, фолкова']
+    ]
+  };
+  const pills = (steps, chord) => `<ol>${steps.split(' ').map(s => `<li><b>${chord(s)}</b><small>${s}</small></li>`).join('')}</ol>`;
+
   const el = (tag, attrs, parent) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -70,9 +89,24 @@ const Fifths = (() => {
         <ol class="scale" aria-label="Інтервали гами: 2 — тон, 1 — півтон"></ol>
       </div>
       <div class="prog-card">
-        <h2>Послідовності акордів</h2>
+        <h2><button type="button" class="fold" aria-expanded="true">Послідовності акордів</button></h2>
         <ul class="progs"></ul>
+      </div>
+      <div class="prog-card cad-card">
+        <h2>Каденції</h2>
+        <ul class="progs cads"></ul>
       </div>`;
+    const fold = root.querySelector('.fold');
+    const setFold = folded => {
+      fold.setAttribute('aria-expanded', !folded);
+      fold.closest('.prog-card').classList.toggle('is-folded', folded);
+    };
+    try { setFold(localStorage.getItem('gr-progs-folded') === '1'); } catch (e) {}
+    fold.onclick = () => {
+      const folded = fold.getAttribute('aria-expanded') === 'true';
+      setFold(folded);
+      try { localStorage.setItem('gr-progs-folded', folded ? '1' : '0'); } catch (e) {}
+    };
     const svg = root.querySelector('svg');
     el('circle', { r: 175, class: 'track' }, svg);
     const wheel = el('g', {}, svg);
@@ -148,7 +182,10 @@ const Fifths = (() => {
       root.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
 
       root.querySelector('.progs').innerHTML = PROGRESSIONS[mode].map(([title, steps]) =>
-        `<li><h3>${title}</h3><ol>${steps.split(' ').map(s => `<li><b>${chord(s)}</b><small>${s}</small></li>`).join('')}</ol></li>`
+        `<li><h3>${title}</h3>${pills(steps, chord)}</li>`
+      ).join('');
+      root.querySelector('.cads').innerHTML = CADENCES[mode].map(([title, steps, feel]) =>
+        `<li><h3>${title} · ${feel}</h3>${pills(steps, chord)}</li>`
       ).join('');
 
       const full = [...semis, 12];

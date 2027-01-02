@@ -99,27 +99,51 @@ body.is-circle > .bar, body.is-circle > footer { display: none; }
 .progs b { font-size: .85rem; color: var(--text-primary); }
 .progs small { font-size: .65rem; color: var(--text-secondary); }
 
-/* ПК: бар ладу зліва вгорі, послідовності посередині, коло справа */
+/* Смуга прокрутки видима лише під курсором */
+@media (hover: hover) {
+  @supports selector(::-webkit-scrollbar) {
+    .prog-card::-webkit-scrollbar-thumb { background: transparent; }
+    .prog-card:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-muted) 45%, transparent); }
+    .prog-card:hover::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .prog-card { scrollbar-color: transparent transparent; }
+    .prog-card:hover { scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent; }
+  }
+}
+
+/* Згортання послідовностей — лише на телефоні */
+.fifths .fold { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; text-align: left; pointer-events: none; }
+@media (max-width: 899px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  .fifths .fold { min-height: 32px; pointer-events: auto; }
+  .fifths .fold::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid var(--text-secondary); border-width: 0 2px 2px 0; rotate: 225deg; }
+  .fifths .fold[aria-expanded="false"]::after { rotate: 45deg; }
+  .prog-card.is-folded h2 { margin: 0; }
+  .prog-card.is-folded .progs { display: none; }
+}
+
+/* ПК: лад і каденції зліва, послідовності посередині, коло справа */
 @media (min-width: 900px) {
-  .fifths { --h: calc(100dvh - 110px); max-width: none; margin: 0; padding: 10px 6px 0 10px; display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: var(--h); gap: 20px; }
-  .fifths svg { grid-area: 1 / 2 / 3; align-self: center; height: 100%; min-height: 0; }
+  .fifths { --h: calc(100dvh - 110px); max-width: none; margin: 0; padding: 10px 6px 0 10px; display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); height: var(--h); gap: 20px; }
+  .fifths svg { grid-area: 1 / 2 / 4; align-self: center; height: 100%; min-height: 0; }
   .scale-card { grid-area: 1 / 1; }
-  .prog-card { grid-area: 2 / 1; min-height: 0; overflow-y: auto; }
+  .prog-card { grid-area: 3 / 1; min-height: 0; overflow-y: auto; }
+  .fifths .cad-card { grid-area: 2 / 1; }
 }
 @media (min-width: 1240px) {
-  .fifths { grid-template-columns: 400px 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .fifths svg { grid-area: 1 / 3; }
-  .scale-card { align-self: start; }
-  .prog-card { grid-area: 1 / 2; }
+  .fifths { grid-template-columns: 400px 300px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .fifths svg { grid-area: 1 / 3 / 3; }
+  .prog-card { grid-area: 1 / 2 / 3; }
 }
 
 /* Телефон горизонтально: лад зліва, коло справа, послідовності нижче */
 @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
   body.page-explore.is-circle { padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); }
-  .fifths { max-width: none; height: auto; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 12px; }
+  .fifths { max-width: none; height: auto; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: center; gap: 12px; }
   .fifths svg { grid-area: 1 / 2; width: 100%; height: calc(100dvh - var(--nav-h) - 44px); }
   .fifths .scale-card { grid-area: 1 / 1; align-self: center; }
   .fifths .prog-card { grid-area: 2 / 1 / 3 / -1; overflow: visible; }
+  .fifths .cad-card { grid-area: 3 / 1 / 4 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

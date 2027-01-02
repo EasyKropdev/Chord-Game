@@ -57,12 +57,12 @@
   </style>
   <link rel="stylesheet" href="theme.css?v=5">
   <link rel="stylesheet" href="pages.css?v=7">
-  <link rel="stylesheet" href="fifths.css?v=6">
+  <link rel="stylesheet" href="fifths.css?v=8">
   <link rel="stylesheet" href="tonnetz.css?v=2">
   <link rel="stylesheet" href="bg.css?v=16">
   <script src="nav.js?v=6"></script>
   <script src="tonnetz.js?v=2"></script>
-  <script src="fifths.js?v=5"></script>
+  <script src="fifths.js?v=7"></script>
 </head>
 <body class="page-explore">
   <div class="bar">
@@ -392,11 +392,16 @@
       build();
     });
 
+    // мажорна тоніка в мінорі (пікардійська терція) є лише тут, не в графі
+    function circleChord(label) {
+      const specs = [...MODES[mode].main, ...MODES[mode].extra, [0, 0, '', 'I']];
+      return chordData(specs.find(s => s[3] === label));
+    }
+
     function drawCircle() {
       const semis = MODES[mode].main.map(s => s[1]);
       const notes = MODES[mode].main.map(([degree, semi]) => chordData([degree, semi, '']).name);
-      const specs = [...MODES[mode].main, ...MODES[mode].extra];
-      const chord = label => chordData(specs.find(s => s[3] === label)).name;
+      const chord = label => circleChord(label).name;
       updateCircle({ mode, key, name: KEYS[mode][key], notes: [...notes, notes[0]], semis, chord });
     }
 

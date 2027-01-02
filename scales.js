@@ -185,12 +185,16 @@
     const scales = name === 'scales';
     const rhythm = name === 'rhythm';
     const tabs = name === 'tabs';
+    const intervals = name === 'intervals';
+    const physics = name === 'physics';
     stop();
     view.hidden = !scales;
     document.getElementById('rhythmView').hidden = !rhythm;
     document.getElementById('tabsView').hidden = !tabs;
-    schemes.hidden = scales || rhythm || tabs;
-    document.querySelector('.hero h1').textContent = scales ? 'Гами' : rhythm ? 'Тривалості та паузи' : tabs ? 'Таби' : 'Ноти та акорди';
+    document.getElementById('intervalsView').hidden = !intervals;
+    document.getElementById('physicsView').hidden = !physics;
+    schemes.hidden = scales || rhythm || tabs || intervals || physics;
+    document.querySelector('.hero h1').textContent = scales ? 'Гами' : rhythm ? 'Тривалості та паузи' : tabs ? 'Таби' : intervals ? 'Інтервали' : physics ? 'Фізика' : 'Ноти та акорди';
     document.querySelector('.wrap').scrollTop = 0;
     scrollTo(0, 0);
   }

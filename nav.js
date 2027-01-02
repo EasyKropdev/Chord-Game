@@ -42,9 +42,11 @@
         <button type="button" class="option" data-view="circle">Circle of 5</button>
         <button type="button" class="option" data-view="tonnetz">Tonnetz</button>` : page === 'chords' ? `
         <button type="button" class="option" data-view="schemes">Ноти та акорди</button>
+        <button type="button" class="option" data-view="intervals">Інтервали</button>
         <button type="button" class="option" data-view="scales">Гами</button>
         <button type="button" class="option" data-view="rhythm">Тривалості та паузи</button>
-        <button type="button" class="option" data-view="tabs">Таби</button>` : page === 'create' ? `
+        <button type="button" class="option" data-view="tabs">Таби</button>
+        <button type="button" class="option" data-view="physics">Фізика</button>` : page === 'create' ? `
         <button type="button" class="option" data-view="main">Майстерня</button>
         <button type="button" class="option" data-view="chords">Акорди</button>
         <button type="button" class="option" data-view="search">Пошук</button>
