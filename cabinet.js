@@ -9,6 +9,12 @@ import {
   runTransaction, writeBatch, arrayUnion, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
+// EmailJS: встав свої ключі замість заглушок
+const EMAILJS_PUBLIC_KEY = 'M_oaq4x-nnC1iJVOC';
+const EMAILJS_SERVICE_ID = 'service_34s7v8s';
+const EMAILJS_TEMPLATE_ID = 'template_hjgjf6s';
+const emailReady = () => ![EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID].some(k => !k || k.startsWith('YOUR_'));
+
 const root = document.getElementById('cabinet');
 const title = document.getElementById('cabTitle');
 const ROLES = { student: 'Учень', teacher: 'Вчитель', parent: 'Батьки' };
@@ -195,6 +201,7 @@ async function showTeacher(me) {
       $('#inviteOut').textContent = code;
     });
   };
+  mountManage(students);
   root.querySelectorAll('[data-id]').forEach(b => {
     b.onclick = () => run(b, () => showDetail(me, students.find(s => s.uid === b.dataset.id)));
   });
@@ -227,6 +234,113 @@ async function showDetail(me, student) {
     });
   };
   box.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ---------- Видалення учнів (меню налаштувань) ----------
+function mountManage(students) {
+  const box = document.createElement('div');
+  box.id = 'manageStudents';
+  box.innerHTML = `<strong>Керування учнями</strong><ul>${students.map(s => `
+    <li><span>${esc(s.name)}<small>${esc(s.email)}</small></span>
+      <button type="button" data-del="${esc(s.uid)}">Видалити</button></li>`).join('') || '<li>Учнів ще немає.</li>'}</ul>`;
+  document.getElementById('settings')?.append(box);
+  box.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = () => deleteFlow(b, students.find(s => s.uid === b.dataset.del));
+  });
+}
+
+function confirmDelete(name) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'confirm';
+  const note = emailReady()
+    ? 'а на пошту учню та батькам надійде лист із подякою'
+    : 'лист не буде надіслано, бо EmailJS ще не налаштовано';
+  dialog.innerHTML = `<form method="dialog">
+    <p>Ви дійсно хочете видалити учня ${esc(name)}? Його прогрес буде видалено, ${note}.</p>
+    <button autofocus>Скасувати</button>
+    <button class="primary" value="yes">Видалити</button>
+  </form>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  return new Promise(resolve => {
+    dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue === 'yes'); };
+  });
+}
+
+function status(text) {
+  let el = $('.cab-status');
+  if (!el) {
+    root.insertAdjacentHTML('afterbegin', '<p class="cab-status" role="status"></p>');
+    el = $('.cab-status');
+  }
+  el.textContent = text;
+  el.scrollIntoView({ block: 'nearest' });
+  return el;
+}
+
+async function deleteFlow(button, student) {
+  if (!await confirmDelete(student.name)) return;
+  button.disabled = true;
+  try {
+    const emails = await removeStudent(student.uid);
+    await render(auth.currentUser);
+    const out = status(`Учня ${student.name} видалено.`);
+    // листи йдуть у фоні, щоб не блокувати інтерфейс
+    sendFarewell(emails, student.name).then(result => { out.textContent += ` ${result}`; });
+  } catch (e) {
+    console.error(e);
+    button.disabled = false;
+    status(errorText(e));
+  }
+}
+
+// видаляє дані учня і повертає адреси для прощального листа
+async function removeStudent(uid) {
+  const ref = doc(db, 'users', uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new Error('Учня вже видалено.');
+  const { email, studentCode } = snap.data();
+  const [parents, comments] = await Promise.all(
+    ['parents', 'comments'].map(name => getDocs(collection(db, 'users', uid, name))));
+  const parentDocs = await Promise.all(parents.docs.map(p => getDoc(doc(db, 'users', p.id))));
+  const emails = [...new Set([email, ...parentDocs.map(p => p.data()?.email)].filter(Boolean))];
+
+  const refs = [...comments.docs, ...parents.docs].map(d => d.ref);
+  if (studentCode) {
+    const codeRef = doc(db, 'studentCodes', studentCode);
+    if ((await getDoc(codeRef)).data()?.uid === uid) refs.push(codeRef);
+  }
+  refs.push(ref); // профіль останнім
+  for (let i = 0; i < refs.length; i += 450) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + 450).forEach(r => batch.delete(r));
+    await batch.commit();
+  }
+  return emails;
+}
+
+async function sendFarewell(emails, studentName) {
+  if (!emailReady()) {
+    console.warn('EmailJS не налаштовано: прощальні листи не надіслано.');
+    return 'Листи не надіслано: EmailJS не налаштовано.';
+  }
+  const message = `Дякуємо за час, проведений разом у навчанні! ${studentName}, кожне заняття та кожен акорд мали значення. Бажаємо подальших музичних успіхів, натхнення і нехай гітара завжди приносить радість.`;
+  let sent = 0;
+  try {
+    const { default: emailjs } = await import('https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/+esm');
+    for (const [i, to_email] of emails.entries()) {
+      if (i) await new Promise(r => setTimeout(r, 1100)); // ліміт EmailJS: 1 запит/с
+      try {
+        await Promise.race([
+          emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID,
+            { to_email, student_name: studentName, message }, { publicKey: EMAILJS_PUBLIC_KEY }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10000))
+        ]);
+        sent++;
+      } catch (e) { console.warn('EmailJS', e); }
+    }
+  } catch (e) { console.warn('EmailJS', e); }
+  return `Надіслано листів: ${sent} з ${emails.length}.`;
 }
 
 // ---------- Батьки (лише перегляд) ----------
@@ -268,6 +382,7 @@ async function showParent(me) {
 
 // ---------- Маршрутизація ----------
 async function render(user) {
+  document.getElementById('manageStudents')?.remove();
   if (!user) return showLogin();
   try {
     const snap = await getDoc(doc(db, 'users', user.uid));

@@ -5,8 +5,7 @@ import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.14.1/firebas
 
 const firebaseConfig = {
   apiKey: "AIzaSyAeCu4CrHaVubAENO47YtBbeypLZcGUEdo",
-  // Якщо вхід через Google не працює, замінити на "guitarlab-af7f5.firebaseapp.com"
-  authDomain: "https://firebaseapp.com",
+  authDomain: "guitarlab-af7f5.firebaseapp.com",
   projectId: "guitarlab-af7f5",
   storageBucket: "guitarlab-af7f5.firebasestorage.app",
   messagingSenderId: "717274047114",

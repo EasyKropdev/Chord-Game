@@ -1,4 +1,21 @@
 /* Кабінет. Токени з theme.css */
+.popover:has(#manageStudents) { flex-wrap: wrap; width: min(320px, calc(100vw - 24px)); }
+#manageStudents { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; font: .9rem system-ui, sans-serif; }
+#manageStudents ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; max-height: min(45dvh, 320px); overflow-y: auto; }
+#manageStudents li { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: var(--radius-control); background: var(--bg-tint); }
+#manageStudents span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#manageStudents small { display: block; color: var(--text-secondary); }
+#manageStudents button { flex: none; min-height: 40px; padding: 8px 12px; border: 0; border-radius: var(--radius-pill); background: var(--bg-surface); color: var(--text-primary); font: 600 .8rem system-ui, sans-serif; cursor: pointer; }
+#manageStudents button::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #ec4899; }
+
+.confirm { box-sizing: border-box; width: min(360px, calc(100vw - 32px)); padding: 22px; border: 0; border-radius: var(--radius-card); background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-float); font: 1rem system-ui, sans-serif; }
+.confirm::backdrop { background: rgba(0, 0, 0, .45); }
+.confirm form { display: flex; flex-wrap: wrap; gap: 10px; }
+.confirm p { flex-basis: 100%; margin: 0 0 6px; line-height: 1.45; overflow-wrap: anywhere; }
+.confirm button { flex: 1; min-height: 48px; border: 0; border-radius: var(--radius-pill); background: var(--bg-tint); color: var(--text-primary); font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+.confirm button.primary { background: var(--accent-ink); color: var(--on-accent); }
+#manageStudents button:active, .confirm button:active { transform: scale(.98); }
+.cab-status { padding: 12px 16px; border-radius: var(--radius-control); background: var(--bg-tint); font-weight: 600; }
 body.page-profile { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: max(20px, env(safe-area-inset-top)); padding-inline: 16px; }
 .page-profile .hero { flex: none; }
 .cab { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; }

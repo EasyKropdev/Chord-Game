@@ -44,7 +44,7 @@ service cloud.firestore {
         // вчитель редагує дані учнів, крім ролі та ідентифікаторів
         || (isTeacher() && resource.data.role == 'student'
             && !changed().hasAny(['uid', 'role', 'studentCode', 'inviteCode', 'email']));
-      allow delete: if false;
+      allow delete: if isTeacher() && resource.data.role == 'student';
 
       match /parents/{parentId} {
         allow read: if isSelf(parentId) || isTeacher();
@@ -88,6 +88,8 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && getAfter(path_('users', request.auth.uid)).data.studentCode == code
         && getAfter(path_('users', request.auth.uid)).data.role == 'student';
+      allow delete: if isTeacher()
+        && get(path_('users', resource.data.uid)).data.role == 'student';
     }
   }
 }
