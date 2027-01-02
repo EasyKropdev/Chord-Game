@@ -84,6 +84,7 @@
   function answer(ok, message) {
     clearInterval(listener);
     listener = null;
+    dispatchEvent(new CustomEvent('gr-progress', { detail: { mode: 'tonic', ok } }));
     if (ok) { right++; soundHurrah(); }
     else { lost++; soundCrack(); renderHearts(lost - 1); }
     $('tonicStatus').textContent = message;

@@ -1,0 +1,19 @@
+/* Гра «Ритм». Токени — з theme.css, панель меню — з pauses.css */
+.beat-row { display: flex; justify-content: center; gap: 6px; }
+.pauses-panel .beat-row button { min-width: 52px; padding: 8px 12px; border-radius: var(--radius-pill); background: var(--bg-tint); }
+.pauses-panel .beat-row button[aria-pressed="true"] { background: var(--accent-ink); color: var(--on-accent); }
+
+#beatScore { width: 100%; }
+#beatScore svg { display: block; width: 100%; height: auto; fill: currentColor; color: var(--text-primary); }
+#beatScore text { font: 600 11px system-ui, sans-serif; text-anchor: middle; }
+#beatScore .line { stroke: var(--text-muted); stroke-width: 1; fill: none; }
+#beatScore .stroke { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; fill: none; }
+#beatScore .beam { stroke: currentColor; stroke-width: 4; fill: none; }
+#beatScore .mark { fill: transparent; }
+#beatScore .note.on { color: var(--accent-route); fill: var(--accent-route); }
+#beatScore .note.ok .mark { fill: #22c55e; }
+#beatScore .note.pitch .mark { fill: #f59e0b; }
+#beatScore .note.miss .mark { fill: #ec4899; }
+#beatBig { font-size: 3rem; font-weight: 700; line-height: 1.2; min-height: 1.2em; font-variant-numeric: tabular-nums; }
+#beatHeard { min-height: 1.4em; }
+#beatScreen.is-answer #beatPlay .box { background: var(--bg-tint); }

@@ -1,0 +1,37 @@
+/* Студія → Підключення. Токени — з theme.css */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; display: flex; flex-direction: column; gap: 14px; padding: max(14px, env(safe-area-inset-top)) 14px 14px; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.page-studio { --tone: #BDA2F5; --accent: #43298f; }
+
+.studio { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.st-tabs { display: flex; gap: 6px; padding: 5px; border-radius: var(--radius-pill); background: var(--bg-surface); box-shadow: var(--shadow-card); }
+.st-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; color: var(--text-secondary); font: 600 .85rem inherit; font-family: inherit; cursor: pointer; }
+.st-tabs button[aria-pressed="true"] { background: var(--accent-ink); color: var(--on-accent); }
+.st-tabs button:active { transform: scale(.98); }
+
+.st-card { padding: 20px; border-radius: var(--radius-card); background: var(--bg-surface); box-shadow: var(--shadow-card); color: var(--text-secondary); font-size: .88rem; line-height: 1.5; }
+.st-card h3 { margin: 16px 0 6px; font-size: .95rem; color: var(--text-primary); }
+.st-card ul, .st-card ol { margin: 0; padding-left: 20px; }
+.st-card p { margin: 0; }
+.st-card .st-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0; list-style: none; }
+.st-chain li { padding: 6px 12px; border-radius: var(--radius-pill); background: var(--bg-tint); color: var(--text-primary); font-size: .78rem; font-weight: 600; }
+.st-chain li + li::before { content: "→"; margin-right: 8px; color: var(--accent-route); }
+
+.st-title { margin: 8px 4px 0; font-family: var(--font-display); font-size: 1.25rem; color: var(--text-primary); }
+.st-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.st-plug { padding: 12px; border-radius: var(--radius-control); background: var(--bg-tint); }
+.st-plug svg { display: block; width: 100%; max-width: 240px; height: auto; margin: 0 auto; }
+.st-card p.st-warn { margin-top: 8px; }
+.st-warn::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #f59e0b; }
+.st-card .st-sockets { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding: 0; list-style: none; }
+.st-sockets li { width: 78px; text-align: center; font-size: .68rem; line-height: 1.3; }
+.st-sockets svg { display: block; width: 52px; height: 52px; margin: 0 auto 6px; }
+
+.studio .cord { fill: none; stroke: var(--text-muted); stroke-width: 7; stroke-linecap: round; }
+.studio .body { fill: var(--text-secondary); }
+.studio .metal { fill: #c3c7d1; stroke: #7d828f; stroke-width: 1; }
+.studio .ring, .studio .hole { fill: #1a1b1f; }
+.studio .cut { stroke: #7d828f; stroke-width: 1.5; }
+.studio .panel { fill: var(--bg-tint); stroke: var(--text-muted); stroke-width: 1.5; }
+.studio .red { fill: #d9534f; }
+.studio .blue { fill: #4a78b8; }

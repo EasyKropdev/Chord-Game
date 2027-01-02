@@ -59,8 +59,10 @@
   <link rel="stylesheet" href="pages.css?v=7">
   <link rel="stylesheet" href="fifths.css?v=8">
   <link rel="stylesheet" href="tonnetz.css?v=2">
-  <link rel="stylesheet" href="bg.css?v=16">
-  <script src="nav.js?v=6"></script>
+  <link rel="stylesheet" href="negative.css?v=5">
+  <link rel="stylesheet" href="bg.css?v=17">
+  <script src="nav.js?v=13"></script>
+  <script src="negative.js?v=4"></script>
   <script src="tonnetz.js?v=2"></script>
   <script src="fifths.js?v=7"></script>
 </head>
@@ -72,6 +74,7 @@
   <svg id="graph"></svg>
   <div id="circle" class="fifths" hidden></div>
   <div id="tonnetz" class="tonnetz" hidden></div>
+  <div id="negative" class="negative" hidden></div>
   <footer id="info"></footer>
 
   <script>
@@ -223,6 +226,7 @@
     function highlight() {
       if (view_ === 'circle') return drawCircle();
       if (view_ === 'tonnetz') return drawTonnetz();
+      if (view_ === 'negative') return drawNegative(key);
       const near = new Set([selected]);
       links.forEach(l => {
         const hot = l.a === selected || l.b === selected;
@@ -407,8 +411,14 @@
 
     const drawTonnetz = Tonnetz.mount($('tonnetz'), $('info'), play);
 
+    const drawNegative = Negative.mount($('negative'), play);
+
     function setView(v) {
-      view_ = v === 'circle' || v === 'tonnetz' ? v : 'graph';
+      view_ = v === 'circle' || v === 'tonnetz' || v === 'negative' ? v : 'graph';
+      $('negative').toggleAttribute('hidden', view_ !== 'negative');
+      document.body.classList.toggle('is-negative', view_ === 'negative');
+      // негативна гармонія працює лише в мажорі
+      if (view_ === 'negative' && mode === 'minor') { mode = 'major'; note = ''; build(); }
       svg.toggleAttribute('hidden', view_ !== 'graph');
       $('tonnetz').toggleAttribute('hidden', view_ !== 'tonnetz');
       document.body.classList.toggle('is-tonnetz', view_ === 'tonnetz');

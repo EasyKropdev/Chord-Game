@@ -20,7 +20,7 @@
   </script>
   <style>
     :root {
-      --card-w: 250px;
+      --card-w: 230px;
       --card-h: clamp(370px, calc(100vh - 280px), 455px);
     }
 
@@ -96,6 +96,7 @@
     .card--explore { --tone: #c2b174; --accent: #246b4b; }
     .card--create  { --tone: #C77462; --accent: #4f1c14; }
     .card.card--create { --card-ink: #120f17; }
+    .card--studio  { --tone: #BDA2F5; --accent: #43298f; }
 
     .eyebrow {
       display: flex;
@@ -162,8 +163,8 @@
     /* Індикатори каруселі — лише на телефоні */
     .indicators { display: none; }
 
-    /* 4 картки в ряд не вміщаються на вузьких екранах — там карусель */
-    @media (max-width: 1120px) {
+    /* 5 карток в ряд не вміщаються на вузьких екранах — там карусель */
+    @media (max-width: 1280px) {
       .menu {
         --card-w: min(260px, 74vw);
         justify-content: flex-start;
@@ -253,7 +254,7 @@
   </style>
   <link rel="stylesheet" href="theme.css?v=7">
   <link rel="stylesheet" href="bg.css?v=13">
-  <script src="nav.js?v=12"></script>
+  <script src="nav.js?v=14"></script>
 </head>
 <body>
   <h1 class="brand">Guitar Room</h1>
@@ -323,6 +324,23 @@
       </div>
       <span class="cta">Створити</span>
     </a>
+
+    <a class="card card--studio" href="studio.html">
+      <p class="eyebrow">Студія 05</p>
+      <h2>Студія</h2>
+      <p class="description">Підключи гітару до обладнання</p>
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 190 220" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke-width="8" d="M40 128v-20a55 55 0 0 1 110 0v20"/>
+          <g fill="currentColor" stroke="none">
+            <rect x="26" y="120" width="34" height="62" rx="16"/>
+            <rect x="130" y="120" width="34" height="62" rx="16"/>
+          </g>
+          <path opacity=".55" d="M68 132v38M122 132v38"/>
+        </svg>
+      </div>
+      <span class="cta">Відкрити</span>
+    </a>
   </main>
 
   <div class="indicators">
@@ -330,6 +348,7 @@
     <button type="button" aria-label="Схеми"></button>
     <button type="button" aria-label="Досліджуй"></button>
     <button type="button" aria-label="Створюй"></button>
+    <button type="button" aria-label="Студія"></button>
   </div>
 
   <div class="loader" role="status" aria-label="Завантаження">

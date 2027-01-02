@@ -181,6 +181,7 @@
   <link rel="stylesheet" href="pages.css?v=7">
   <link rel="stylesheet" href="pauses.css?v=11">
   <link rel="stylesheet" href="tonic.css?v=1">
+  <link rel="stylesheet" href="beat-game.css?v=1">
   <link rel="stylesheet" href="bg.css?v=13">
   <script src="nav.js?v=6"></script>
 </head>
@@ -210,6 +211,11 @@
           <h1>Тоніка</h1>
           <p class="muted">Зіграй тоніку акорду за 5 секунд</p>
         </div>
+        <div class="hero">
+          <p class="eyebrow">Режим 04</p>
+          <h1>Ритм</h1>
+          <p class="muted">Послухай рисунок і повтори</p>
+        </div>
       </div>
       <div class="mode-nav">
       <button type="button" class="mode-arrow" data-step="-1" aria-label="Попередній режим">‹</button>
@@ -217,11 +223,13 @@
         <button type="button" aria-label="5 сердечок"></button>
         <button type="button" aria-label="Паузи"></button>
         <button type="button" aria-label="Тоніка"></button>
+        <button type="button" aria-label="Ритм"></button>
       </div>
       <button type="button" class="mode-arrow" data-step="1" aria-label="Наступний режим">›</button>
       </div>
     </div>
     <div id="pausePanel" class="pauses-panel hidden"></div>
+    <div id="beatPanel" class="pauses-panel hidden"></div>
     <p id="settingsError" class="hidden muted">Обери хоча б один акорд у налаштуваннях.</p>
     <div class="stack">
       <button id="startGameBtn" class="primary">Грати</button>
@@ -261,6 +269,29 @@
       <div class="stack"><button id="tonicAgain" class="primary">Грати знову</button></div>
     </div>
     <div class="stack"><button id="tonicStop">Стоп</button></div>
+  </main>
+
+  <main id="beatScreen" class="hidden animate-pop-in">
+    <div id="beatHearts" class="row"></div>
+    <div id="beatPlay" style="width:100%">
+      <div class="box">
+        <p id="beatProgress" class="muted"></p>
+        <div id="beatScore"></div>
+        <p id="beatNotes" class="muted"></p>
+        <div id="beatBig" aria-hidden="true"></div>
+        <p id="beatStatus" aria-live="polite"></p>
+        <p id="beatHeard" class="muted"></p>
+      </div>
+    </div>
+    <div id="beatEnd" class="hidden" style="width:100%">
+      <div class="box">
+        <h1 id="beatTitle"></h1>
+        <p id="beatResult" class="muted"></p>
+        <p id="beatTask"></p>
+      </div>
+      <div class="stack" style="margin:12px auto 0"><button id="beatAgain" class="primary">Грати знову</button></div>
+    </div>
+    <div class="stack"><button id="beatStop">Стоп</button></div>
   </main>
 
   <main id="settingsScreen" class="hidden animate-pop-in">
@@ -606,6 +637,7 @@
     startGameBtn.addEventListener('click', () => {
       if (window.PauseGame?.active()) return window.PauseGame.start();
       if (window.TonicGame?.active()) return window.TonicGame.start();
+      if (window.BeatGame?.active()) return window.BeatGame.start();
       if (selectedChordIds.size === 0) {
         settingsError.classList.remove('hidden');
         soundCrack();
@@ -819,6 +851,7 @@
 
     // --- Кнопки вибору ---
     hurrahBtn.addEventListener('click', () => {
+      dispatchEvent(new CustomEvent('gr-progress', { detail: { mode: 'hearts', ok: true } }));
       soundHurrah();
       const activeIdx = currentIndex;
       resetTimerUI();
@@ -829,6 +862,7 @@
     });
 
     ehBtn.addEventListener('click', () => {
+      dispatchEvent(new CustomEvent('gr-progress', { detail: { mode: 'hearts', ok: false } }));
       soundCrack();
       const crackedIdx = currentIndex;
       cracked[crackedIdx] = true;
@@ -894,7 +928,9 @@
     renderSettings();
     renderHearts();
   </script>
-  <script src="pauses.js?v=5"></script>
-  <script src="tonic.js?v=1"></script>
+  <script src="pauses.js?v=7"></script>
+  <script src="tonic.js?v=2"></script>
+  <script src="beat-game.js?v=2"></script>
+  <script type="module" src="progress-sync.js?v=1"></script>
 </body>
 </html>

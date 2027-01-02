@@ -71,7 +71,8 @@
     dots.forEach((d, i) => d.setAttribute('aria-current', i === mode));
     [...modes.children].forEach((card, i) => card.setAttribute('aria-pressed', i === mode));
     panel.classList.toggle('hidden', mode !== 1);
-    $('openSettingsBtn').classList.toggle('hidden', mode === 1);
+    $('beatPanel').classList.toggle('hidden', mode !== 3);
+    $('openSettingsBtn').classList.toggle('hidden', mode === 1 || mode === 3);
     $('settingsError').classList.add('hidden');
     try { localStorage.setItem('gr-game-mode', mode); } catch (e) {}
   }
@@ -170,6 +171,7 @@
     const end = (count + beats) * beat;
     click(ctx, start + end, 1568, 0.18, 0.3);
     at(end, () => {
+      dispatchEvent(new CustomEvent('gr-progress', { detail: { mode: 'pauses', ok: true } }));
       $('pauseBeat').textContent = '♪';
       const length = String(beats).replace('0.25', '¼').replace('0.5', '½').replace('.5', '½');
       $('pauseStatus').textContent = `Кінець паузи! Долей тиші: ${length}`;

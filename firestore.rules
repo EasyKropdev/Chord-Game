@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function path_(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function me() { return get(path_('users', request.auth.uid)).data; }
+    function isTeacher() { return signedIn() && me().role == 'teacher'; }
+    function isParentOf(sid) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(sid)/parents/$(request.auth.uid))
+        && me().role == 'parent';
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // Реєстрація: профіль створюється лише разом із погашенням вільного інвайту
+    function validNewUser(uid) {
+      let d = request.resource.data;
+      let invite = path_('invites', d.inviteCode);
+      return d.keys().hasOnly(['uid', 'email', 'name', 'role', 'studentCode',
+                               'linkedStudentIds', 'progress', 'inviteCode', 'createdAt'])
+        && d.uid == uid
+        && d.email == request.auth.token.email
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.linkedStudentIds == []
+        && d.progress == {}
+        && get(invite).data.used == false
+        && getAfter(invite).data.usedBy == uid
+        && d.role == get(invite).data.role
+        && (d.role == 'student'
+              ? d.studentCode.size() == 6 && getAfter(path_('studentCodes', d.studentCode)).data.uid == uid
+              : d.studentCode == '');
+    }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isTeacher() || isParentOf(uid);
+      allow create: if isSelf(uid) && validNewUser(uid);
+      allow update: if
+        // учень змінює лише свій прогрес
+        (isSelf(uid) && resource.data.role == 'student' && changed().hasOnly(['progress']))
+        // батьки ведуть лише список прив'язаних дітей
+        || (isSelf(uid) && resource.data.role == 'parent' && changed().hasOnly(['linkedStudentIds']))
+        // вчитель редагує дані учнів, крім ролі та ідентифікаторів
+        || (isTeacher() && resource.data.role == 'student'
+            && !changed().hasAny(['uid', 'role', 'studentCode', 'inviteCode', 'email']));
+      allow delete: if false;
+
+      match /parents/{parentId} {
+        allow read: if isSelf(parentId) || isTeacher();
+        allow create: if isSelf(parentId) && me().role == 'parent'
+          && request.resource.data.keys().hasOnly(['code', 'createdAt'])
+          && get(path_('studentCodes', request.resource.data.code)).data.uid == uid;
+        allow delete: if isTeacher();
+      }
+
+      match /comments/{commentId} {
+        allow read: if isSelf(uid) || isParentOf(uid) || isTeacher();
+        allow create: if isTeacher()
+          && request.resource.data.keys().hasOnly(['text', 'grade', 'teacherId', 'teacherName', 'createdAt'])
+          && request.resource.data.teacherId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 2000;
+        allow update, delete: if isTeacher();
+      }
+    }
+
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list, delete: if isTeacher();
+      allow create: if isTeacher()
+        && request.resource.data.keys().hasOnly(['role', 'used', 'createdBy', 'createdAt'])
+        && request.resource.data.role in ['teacher', 'student', 'parent']
+        && request.resource.data.used == false
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.used == false
+        && request.resource.data.used == true
+        && request.resource.data.usedBy == request.auth.uid
+        && changed().hasOnly(['used', 'usedBy', 'usedAt'])
+        && getAfter(path_('users', request.auth.uid)).data.inviteCode == code;
+    }
+
+    match /studentCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(path_('users', request.auth.uid)).data.studentCode == code
+        && getAfter(path_('users', request.auth.uid)).data.role == 'student';
+    }
+  }
+}

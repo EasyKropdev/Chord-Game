@@ -54,11 +54,11 @@ html[data-theme] body { background: transparent; }
 }
 
 /* граф і Tonnetz без фону, кольори як у theme.css */
-html[data-theme="dark"]:has(body.page-explore:not(.is-circle)) { --bg-page: #121212; }
-html[data-theme="light"]:has(body.page-explore:not(.is-circle)) { background: #e7e0fb; }
-html[data-theme="light"]:has(body.page-explore:not(.is-circle)) body { background: linear-gradient(180deg, #e7e0fb 20%, #f5f6fa) no-repeat; }
-body.page-explore:not(.is-circle)::before,
-body.page-explore:not(.is-circle)::after { display: none; }
+html[data-theme="dark"]:has(body.page-explore:not(.is-circle, .is-negative)) { --bg-page: #121212; }
+html[data-theme="light"]:has(body.page-explore:not(.is-circle, .is-negative)) { background: #e7e0fb; }
+html[data-theme="light"]:has(body.page-explore:not(.is-circle, .is-negative)) body { background: linear-gradient(180deg, #e7e0fb 20%, #f5f6fa) no-repeat; }
+body.page-explore:not(.is-circle, .is-negative)::before,
+body.page-explore:not(.is-circle, .is-negative)::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   body::after { animation: none; }

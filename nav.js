@@ -31,7 +31,7 @@
     const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
     const current = name => page === name ? ' aria-current="page"' : '';
 
-    const hasOptions = ['explore', 'chords', 'game', 'create'].includes(page);
+    const hasOptions = ['explore', 'chords', 'game', 'create', 'studio'].includes(page);
     const optionsButton = hasOptions ? `
         <button type="button" data-options aria-label="Опції" aria-expanded="false" aria-controls="options">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -40,7 +40,8 @@
       <div class="popover popover--options" id="options" role="group" aria-label="Опції" hidden>${page === 'explore' ? `
         <button type="button" class="option" data-view="graph">Граф</button>
         <button type="button" class="option" data-view="circle">Circle of 5</button>
-        <button type="button" class="option" data-view="tonnetz">Tonnetz</button>` : page === 'chords' ? `
+        <button type="button" class="option" data-view="tonnetz">Tonnetz</button>
+        <button type="button" class="option" data-view="negative">Негативна гармонія</button>` : page === 'chords' ? `
         <button type="button" class="option" data-view="schemes">Ноти та акорди</button>
         <button type="button" class="option" data-view="intervals">Інтервали</button>
         <button type="button" class="option" data-view="scales">Гами</button>
@@ -50,7 +51,8 @@
         <button type="button" class="option" data-view="main">Майстерня</button>
         <button type="button" class="option" data-view="chords">Акорди</button>
         <button type="button" class="option" data-view="search">Пошук</button>
-        <button type="button" class="option" data-view="tunings">Строї</button>` : `
+        <button type="button" class="option" data-view="tunings">Строї</button>` : page === 'studio' ? `
+        <button type="button" class="option" data-view="connect">Підключення</button>` : `
         <p>Опції з'являться згодом</p>`}
       </div>`;
 
@@ -119,8 +121,8 @@
 
     if (options) {
       const mark = view => options.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
-      const key = page === 'chords' ? 'gr-chords-view' : page === 'create' ? 'gr-create-view' : 'gr-view';
-      let view = page === 'chords' ? 'schemes' : page === 'create' ? 'main' : 'graph';
+      const key = page === 'chords' ? 'gr-chords-view' : page === 'create' ? 'gr-create-view' : page === 'studio' ? 'gr-studio-view' : 'gr-view';
+      let view = page === 'chords' ? 'schemes' : page === 'create' ? 'main' : page === 'studio' ? 'connect' : 'graph';
       try { view = localStorage.getItem(key) || view; } catch (e) {}
       mark(view);
       options.addEventListener('click', e => {
