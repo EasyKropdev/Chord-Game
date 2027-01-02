@@ -1,0 +1,15 @@
+/* Екран входу. Токени з theme.css */
+#authGate:empty { display: none; }
+html[data-auth="pending"] #authGate { display: none; }
+#authGate { position: fixed; inset: 0; z-index: 100; display: flex; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg-page); color: var(--text-primary); font: 1rem system-ui, sans-serif; }
+.gate-card { box-sizing: border-box; width: min(380px, 100%); margin: auto; display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: var(--radius-card); background: var(--bg-surface); box-shadow: var(--shadow-card); }
+.gate-card h1 { margin: 0 0 4px; font: 700 1.5rem var(--font-display); text-align: center; color: var(--text-primary); }
+.gate-card form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.gate-card input, .gate-card button { box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 12px 16px; border: 0; border-radius: var(--radius-control); background: var(--bg-tint); color: var(--text-primary); font: inherit; box-shadow: none; }
+.gate-card button { font-weight: 600; cursor: pointer; transition: transform .12s; }
+.gate-card button.primary { background: var(--accent-ink); color: var(--on-accent); border-radius: var(--radius-pill); }
+.gate-card button:active { transform: scale(.98); }
+.gate-card button:disabled { opacity: .5; cursor: default; }
+.gate-card :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.gate-msg { margin: 0; font-size: .88rem; font-weight: 600; text-align: center; }
+.gate-msg:empty { display: none; }

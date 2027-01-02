@@ -1,12 +1,10 @@
 // Кабінет: вхід, реєстрація за кодом запрошення, екрани учня / вчителя / батьків
 import { auth, db } from './firebase-config.js';
-import {
-  GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
-  createUserWithEmailAndPassword, signOut, onAuthStateChanged
-} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { randomCode, cleanCode, errorText } from './auth-gate.js';
 import {
   doc, collection, getDoc, getDocs, setDoc, addDoc, query, where, orderBy,
-  runTransaction, writeBatch, arrayUnion, serverTimestamp
+  writeBatch, arrayUnion, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // EmailJS: встав свої ключі замість заглушок
@@ -24,27 +22,6 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const $ = (sel, el = root) => el.querySelector(sel);
 const date = ts => ts ? ts.toDate().toLocaleDateString('uk-UA') : '';
 
-// без схожих символів 0/O та 1/I
-function randomCode(length) {
-  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(length)), b => abc[b % abc.length]).join('');
-}
-const cleanCode = v => v.toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-
-function errorText(e) {
-  const map = {
-    'auth/invalid-credential': 'Невірний email або пароль.',
-    'auth/email-already-in-use': 'Такий email уже зареєстрований.',
-    'auth/weak-password': 'Пароль має містити щонайменше 6 символів.',
-    'auth/invalid-email': 'Некоректний email.',
-    'auth/popup-closed-by-user': 'Вікно входу закрито до завершення.',
-    'auth/popup-blocked': 'Браузер заблокував вікно входу.',
-    'auth/unauthorized-domain': 'Цей домен не додано до Authorized domains у Firebase.',
-    'permission-denied': 'Немає доступу. Перевір код або Firestore Rules.'
-  };
-  return map[e.code] || e.message;
-}
-
 // виконує дію, блокує кнопку і показує помилку під формою
 async function run(button, action) {
   const out = $('.cab-msg');
@@ -56,75 +33,6 @@ async function run(button, action) {
     if (out) out.textContent = errorText(e);
   }
   if (button) button.disabled = false;
-}
-
-// ---------- Вхід ----------
-function showLogin() {
-  title.textContent = 'Вхід у кабінет';
-  root.innerHTML = `
-    <div class="card">
-      <button type="button" id="google">Увійти через Google</button>
-      <p class="muted center">або за email</p>
-      <form id="emailForm">
-        <input name="email" type="email" placeholder="Email" autocomplete="email" required>
-        <input name="password" type="password" placeholder="Пароль" autocomplete="current-password" minlength="6" required>
-        <button class="primary" value="in">Увійти</button>
-        <button value="up">Створити акаунт</button>
-      </form>
-      <p class="cab-msg" role="alert"></p>
-    </div>`;
-  $('#google').onclick = e => run(e.currentTarget, () => signInWithPopup(auth, new GoogleAuthProvider()));
-  $('#emailForm').onsubmit = e => {
-    e.preventDefault();
-    const { email, password } = e.target.elements;
-    const signUp = e.submitter?.value === 'up';
-    run(e.submitter, () => (signUp ? createUserWithEmailAndPassword : signInWithEmailAndPassword)(auth, email.value, password.value));
-  };
-}
-
-// ---------- Перший вхід: код запрошення ----------
-function showInvite(user) {
-  title.textContent = 'Код запрошення';
-  root.innerHTML = `
-    <div class="card">
-      <form id="inviteForm">
-        <input name="fullname" placeholder="Ім'я та прізвище" maxlength="80" value="${esc(user.displayName)}" required>
-        <input name="code" placeholder="Код запрошення" autocapitalize="characters" autocomplete="off" required>
-        <button class="primary">Підтвердити</button>
-      </form>
-      <p class="cab-msg" role="alert"></p>
-      <button type="button" id="logout">Вийти</button>
-    </div>`;
-  $('#logout').onclick = () => signOut(auth);
-  $('#inviteForm').onsubmit = e => {
-    e.preventDefault();
-    const { fullname, code } = e.target.elements;
-    run(e.submitter, async () => {
-      await register(user, fullname.value.trim(), cleanCode(code.value));
-      await render(user);
-    });
-  };
-}
-
-async function register(user, name, code) {
-  if (!code || !name) throw new Error('Заповни ім\'я та код.');
-  await runTransaction(db, async tx => {
-    const inviteRef = doc(db, 'invites', code);
-    const invite = await tx.get(inviteRef);
-    if (!invite.exists() || invite.data().used !== false) throw new Error('Код недійсний або вже використаний.');
-    const { role } = invite.data();
-    let studentCode = '';
-    if (role === 'student') {
-      studentCode = randomCode(6);
-      if ((await tx.get(doc(db, 'studentCodes', studentCode))).exists()) throw new Error('Спробуй ще раз.');
-      tx.set(doc(db, 'studentCodes', studentCode), { uid: user.uid });
-    }
-    tx.update(inviteRef, { used: true, usedBy: user.uid, usedAt: serverTimestamp() });
-    tx.set(doc(db, 'users', user.uid), {
-      uid: user.uid, email: user.email, name, role, studentCode,
-      linkedStudentIds: [], progress: {}, inviteCode: code, createdAt: serverTimestamp()
-    });
-  });
 }
 
 // ---------- Спільні блоки ----------
@@ -383,10 +291,10 @@ async function showParent(me) {
 // ---------- Маршрутизація ----------
 async function render(user) {
   document.getElementById('manageStudents')?.remove();
-  if (!user) return showLogin();
+  if (!user) { root.innerHTML = ''; return; } // вхід показує auth-gate.js
   try {
     const snap = await getDoc(doc(db, 'users', user.uid));
-    if (!snap.exists()) return showInvite(user);
+    if (!snap.exists()) return;
     const me = snap.data();
     title.textContent = { student: 'Кабінет учня', teacher: 'Кабінет вчителя', parent: 'Кабінет батьків' }[me.role];
     await { student: showStudent, teacher: showTeacher, parent: showParent }[me.role](me);

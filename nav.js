@@ -3,6 +3,24 @@
   const root = document.documentElement;
   let themeBtn;
 
+  // Auth Gate: сторінка схована, доки auth-gate.js не підтвердить профіль
+  root.dataset.auth = 'pending';
+  document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="auth-gate.css"><style>
+    html:not([data-auth="ok"]) body { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+    html:not([data-auth="ok"]) { background: var(--bg-page, #121212); }
+    html[data-auth="pending"]::after { content: ""; position: fixed; z-index: 101; top: calc(50% - 18px); left: calc(50% - 18px); width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--bg-tint, #2a2a2a); border-top-color: var(--text-primary, #fff); animation: gate-spin .8s linear infinite; }
+    @keyframes gate-spin { to { rotate: 360deg; } }
+  </style>`);
+  const gateScript = document.createElement('script');
+  gateScript.type = 'module';
+  gateScript.src = 'auth-gate.js';
+  gateScript.onerror = () => alert('Не вдалося завантажити вхід. Перевір інтернет і онови сторінку.');
+  document.head.append(gateScript);
+  // гарячі клавіші ігор не працюють, поки сайт заблоковано
+  ['keydown', 'keyup'].forEach(type => addEventListener(type, e => {
+    if (root.dataset.auth !== 'ok' && !e.target.closest?.('#authGate')) e.stopImmediatePropagation();
+  }, true));
+
   function savedTheme() {
     try { return localStorage.getItem('gr-theme') === 'light' ? 'light' : 'dark'; }
     catch (e) { return root.dataset.theme || 'dark'; }
